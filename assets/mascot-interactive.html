@@ -1,4 +1,15 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KIGTTS 兔耳少女动态立绘</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+    body > svg { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1536" height="1024" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="art-title art-description" style="display:block;width:100%;height:100%;touch-action:none;user-select:none;overflow:hidden;isolation:isolate" fill-rule="nonzero" stroke-linejoin="round" stroke-linecap="round">
   <title id="art-title">兔耳少女 · 动态立绘</title>
   <desc id="art-description">移动鼠标或用手指拖动，角色会看向指针，肩膀和身体稍后跟上。按住任意一只兔耳拖动，双眼会眯成「&gt;&lt;」。松开后耳朵回弹，双眼睁开。胸前的拉链拉片也可以单独拖动。</desc>
@@ -365,10 +376,10 @@
       <animateTransform attributeName="transform" dur="7.2s" repeatCount="indefinite" values="-0.29 0.25;1.08 -1.88;2.15 -2.79;2.62 -1.66;2.48 0.74;1.95 2.68;1.3 2.93;0.67 1.57;0.08 -0.35;-0.51 -1.79;-1.14 -2.3;-1.76 -1.87;-2.28 -0.63;-2.53 1;-2.31 2.17;-1.53 1.97;-0.29 0.25" type="translate" class="passive"/><animateTransform attributeName="transform" dur="7.2s" repeatCount="indefinite" values="-0.113 1002 564;0.098 1002 564;0.274 1002 564;0.36 1002 564;0.341 1002 564;0.249 1002 564;0.138 1002 564;0.055 1002 564;0.013 1002 564;-0.009 1002 564;-0.05 1002 564;-0.131 1002 564;-0.243 1002 564;-0.34 1002 564;-0.366 1002 564;-0.286 1002 564;-0.113 1002 564" type="rotate" additive="sum" class="passive"/></g>
     </g>
   <animateTransform attributeName="transform" dur="7.2s" repeatCount="indefinite" values="0 -0.24;0 -0.13;0 0.01;0 0.13;0 0.23;0 0.28;0 0.29;0 0.26;0 0.2;0 0.12;0 0.02;0 -0.08;0 -0.19;0 -0.27;0 -0.31;0 -0.3;0 -0.24" type="translate" class="passive"/><animateTransform attributeName="transform" dur="7.2s" repeatCount="indefinite" values="-0.1566 990 1036;-0.0016 990 1036;0.1333 990 1036;0.2137 990 1036;0.2335 990 1036;0.2124 990 1036;0.1793 990 1036;0.1531 990 1036;0.1317 990 1036;0.0956 990 1036;0.0245 990 1036;-0.0844 990 1036;-0.2085 990 1036;-0.3063 990 1036;-0.3371 990 1036;-0.2824 990 1036;-0.1566 990 1036" type="rotate" additive="sum" class="passive"/></g>
-  <script type="application/ecmascript">(() =&gt; {
+  <script>(() => {
   'use strict';
-  const svg = document.currentScript?.ownerSVGElement || document.documentElement;
-  const find = id =&gt; svg.querySelector('#' + id);
+  const svg = document.querySelector('svg');
+  const find = id => svg.querySelector('#' + id);
   const win = svg.ownerDocument.defaultView;
   if (!win || !win.requestAnimationFrame) return;
 
@@ -385,9 +396,9 @@
   });
   const pose = new Float64Array(1+Math.max(...Object.values(channel)));
   const rad = Math.PI/180;
-  const clip = (v,lo,hi) =&gt; Math.max(lo,Math.min(hi,v));
-  const smooth = (a,b,v) =&gt; {const t=clip((v-a)/(b-a),0,1);return t*t*(3-2*t);};
-  const mound = (x,y,cx,cy,rx,ry) =&gt; Math.exp(-(((x-cx)/rx)**2+((y-cy)/ry)**2));
+  const clip = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+  const smooth = (a,b,v) => {const t=clip((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+  const mound = (x,y,cx,cy,rx,ry) => Math.exp(-(((x-cx)/rx)**2+((y-cy)/ry)**2));
   const pivotX=1002, pivotY=564;
   // Rest coordinates describe the sewn root, middle hinge and free end.
   // The two angular responses blend into the original Béziers along their rest length.
@@ -413,8 +424,8 @@
     earR:makeEar('earR',[channel.earRDragCos,channel.earRDragSin,channel.earRDragX,channel.earRDragY])
   };
   let earGrip=null;
-  const earDistance=(ear,x,y)=&gt;(x-ear.root[0])*ear.nx+(y-ear.root[1])*ear.ny;
-  const earWeight=(ear,distance)=&gt;smooth(.24,.76,distance/ear.length);
+  const earDistance=(ear,x,y)=>(x-ear.root[0])*ear.nx+(y-ear.root[1])*ear.ny;
+  const earWeight=(ear,distance)=>smooth(.24,.76,distance/ear.length);
   const headDepth={face:122,hood:86,earL:86,earR:86,lockL:119,lockR:119,
                    bangL:126,bangM:125,bangR:124,fringeBase:125,rearL:44,rearR:44,neck:91};
   const rearChannels={
@@ -439,17 +450,17 @@
       const weights=new Map();
       for(const [surface,strength] of [['lockL',hairWeight],['neck',1-hairWeight]]){
         const p=bind(x,y,surface);
-        p.k.forEach((key,i)=&gt;{
+        p.k.forEach((key,i)=>{
           const v=weights.get(key)||[0,0];
           v[0]+=p.a[i]*strength;v[1]+=p.b[i]*strength;weights.set(key,v);
         });
       }
       const coeff=[...weights.values()];
-      return {x,y,k:[...weights.keys()],a:coeff.map(v=&gt;v[0]),b:coeff.map(v=&gt;v[1])};
+      return {x,y,k:[...weights.keys()],a:coeff.map(v=>v[0]),b:coeff.map(v=>v[1])};
     }
     const cx=new Float64Array(pose.length),cy=new Float64Array(pose.length);
-    const add=(i,a,b)=&gt;{cx[i]+=a;cy[i]+=b;};
-    const turn=(i,ox,oy,w)=&gt;add(i,-(y-oy)*rad*w,(x-ox)*rad*w);
+    const add=(i,a,b)=>{cx[i]+=a;cy[i]+=b;};
+    const turn=(i,ox,oy,w)=>add(i,-(y-oy)*rad*w,(x-ox)*rad*w);
     add(channel.breath,.30,-3.15);
     add(channel.sway,1.65,0);
     const rear=rearChannels[rig];
@@ -472,7 +483,7 @@
       add(ct,v*x1,v*y1);add(st,-v*y1,v*x1);
     }else if(strand) {
       const [root,hinge,tip,upper,lower]=strand;
-      const along=(p,q)=&gt;{
+      const along=(p,q)=>{
         const a=q[0]-p[0],b=q[1]-p[1];
         return ((x-p[0])*a+(y-p[1])*b)/(a*a+b*b);
       };
@@ -505,8 +516,8 @@
     }
     const edge=rig==='coat'?1-smooth(949,1024,y):1;
     const k=[],a=[],b=[];
-    for(let i=0;i&lt;pose.length;i++){
-      if(Math.abs(cx[i])+Math.abs(cy[i])&lt;.00001)continue;
+    for(let i=0;i<pose.length;i++){
+      if(Math.abs(cx[i])+Math.abs(cy[i])<.00001)continue;
       k.push(i);a.push(cx[i]);b.push(cy[i]*edge);
     }
     return {x,y,k,a,b};
@@ -528,7 +539,7 @@
     const ax=pose[channel.ax],ay=pose[channel.ay],bx=pose[channel.bx],by=pose[channel.by];
     const tx=dx+z*pose[channel.depthX]-ax*pivotX-ay*pivotY;
     const ty=dy+z*pose[channel.depthY]-bx*pivotX-by*pivotY;
-    return 'matrix('+[1+ax,bx,ay,1+by,tx,ty].map(v=&gt;+v.toFixed(6)).join(' ')+')';
+    return 'matrix('+[1+ax,bx,ay,1+by,tx,ty].map(v=>+v.toFixed(6)).join(' ')+')';
   }
   const faceSolids=['face','brows','lid-folds','face-shadow-receiver','right-human-ear','eye-left','eye-right'].map(find);
   const collarSolids=['collar-stand','coat-lapel','lapel-shade','zipper-assembly'].map(find);
@@ -550,16 +561,16 @@
 
   const pairCache=new Map(), points=[], fields=[];
   const token=/[MLCZ]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g;
-  svg.querySelectorAll('[data-rig] path').forEach(el=&gt;{
+  svg.querySelectorAll('[data-rig] path').forEach(el=>{
     const cuts=(el.getAttribute('data-bind')||'').match(/\d+:\w+/g)||[];
-    const ranges=cuts.map(cut=&gt;cut.split(':'));
+    const ranges=cuts.map(cut=>cut.split(':'));
     let rig=el.closest('[data-rig]').getAttribute('data-rig'),point=0,range=0;
     const v=el.getAttribute('d').match(token);
     const pieces=[];
-    for(let i=0;i&lt;v.length;) {
+    for(let i=0;i<v.length;) {
       const t=v[i++];
       if(t==='M'||t==='L'||t==='C'||t==='Z') { pieces.push(t);continue; }
-      if(range&lt;ranges.length &amp;&amp; point===Number(ranges[range][0]))rig=ranges[range++][1];
+      if(range<ranges.length && point===Number(ranges[range][0]))rig=ranges[range++][1];
       point++;
       const y=v[i++],key=rig+'|'+t+'|'+y;
       let index=pairCache.get(key);
@@ -572,9 +583,9 @@
   const pairs=new Array(points.length);
   function paintSkin() {
     projectRearBends();
-    for(let i=0;i&lt;points.length;i++) {
+    for(let i=0;i<points.length;i++) {
       const p=points[i];let x=p.x,y=p.y;
-      for(let j=0;j&lt;p.k.length;j++) {
+      for(let j=0;j<p.k.length;j++) {
         const v=pose[p.k[j]]; x+=p.a[j]*v;y+=p.b[j]*v;
       }
       pairs[i]=' '+(Math.round(x*20)/20)+','+(Math.round(y*20)/20);
@@ -592,12 +603,12 @@
     const original=el.getAttribute('d'), target=el.getAttribute('data-closed');
     const sep=original.split(number), a=original.match(number).map(Number), b=target.match(number).map(Number);
     let prev=-1;
-    return value=&gt;{
-      if(Math.abs(prev-value)&lt;.0001) return;
+    return value=>{
+      if(Math.abs(prev-value)<.0001) return;
       prev=value;
       if(value===0||value===1) { el.setAttribute('d',value===0?original:target);return; }
       let d=sep[0];
-      for(let i=0;i&lt;a.length;i++)d+=(Math.round((a[i]+(b[i]-a[i])*value)*100)/100)+sep[i+1];
+      for(let i=0;i<a.length;i++)d+=(Math.round((a[i]+(b[i]-a[i])*value)*100)/100)+sep[i+1];
       el.setAttribute('d',d);
     };
   }
@@ -605,10 +616,10 @@
     const node=find('eye-'+side);
     const iris=find('eye-'+side+'-iris'), inside=find('eye-'+side+'-contents');
     const morphs=[find('eye-'+side+'-aperture'),find('eye-'+side+'-crease'),...node.querySelectorAll('[data-closed]')].map(lidMorph);
-    return (blink,gx,gy)=&gt;{
+    return (blink,gx,gy)=>{
       iris.setAttribute('transform','translate('+(gx*(side==='left'?3.8:4.5)).toFixed(2)+' '+(gy*2.65).toFixed(2)+')');
       for(const fn of morphs)fn(blink);
-      inside.setAttribute('visibility',blink&gt;.995?'hidden':'visible');
+      inside.setAttribute('visibility',blink>.995?'hidden':'visible');
     };
   }
   const eyes=[makeEye('left'),makeEye('right')];
@@ -642,7 +653,7 @@
     pull.speed=clip(pull.speed+torque*dt,-4.8,4.8);
     pull.angle+=pull.speed*dt;
     const limit=.84;
-    if(Math.abs(pull.angle)&gt;limit){
+    if(Math.abs(pull.angle)>limit){
       pull.angle=Math.sign(pull.angle)*limit;pull.speed*=-.15;
     }
   }
@@ -681,9 +692,9 @@
   }
   function earPoint(binding,withDrag=true) {
     let x=binding.x,y=binding.y;
-    for(let j=0;j&lt;binding.k.length;j++){
+    for(let j=0;j<binding.k.length;j++){
       const k=binding.k[j];
-      if(!withDrag&amp;&amp;k&gt;=channel.earLDragCos)break;
+      if(!withDrag&&k>=channel.earLDragCos)break;
       x+=binding.a[j]*pose[k];y+=binding.b[j]*pose[k];
     }
     return {x,y};
@@ -692,13 +703,13 @@
     const contact=bodyPoint(p);
     // Locate the material point on the already posed cloth, including a previous rebound.
     let x=contact.x,y=contact.y;
-    const sample=(x,y)=&gt;earPoint(bind(x,y,ear.side));
-    for(let i=0;i&lt;6;i++){
+    const sample=(x,y)=>earPoint(bind(x,y,ear.side));
+    for(let i=0;i<6;i++){
       const q=sample(x,y),dx=contact.x-q.x,dy=contact.y-q.y;
-      if(Math.hypot(dx,dy)&lt;.015)break;
+      if(Math.hypot(dx,dy)<.015)break;
       const h=sample(x+1,y),v=sample(x,y+1);
       const a=h.x-q.x,b=h.y-q.y,c=v.x-q.x,d=v.y-q.y,det=a*d-b*c;
-      if(Math.abs(det)&lt;.1){x+=dx;y+=dy;}
+      if(Math.abs(det)<.1){x+=dx;y+=dy;}
       else{x+=(d*dx-c*dy)/det;y+=(a*dy-b*dx)/det;}
     }
     // Near the seam, transmit the tug into the free flap while leaving the stitching in place.
@@ -746,7 +757,7 @@
   function hitPull(x,y){
     const c=Math.cos(pull.angle),s=Math.sin(pull.angle);
     const localX=c*x+s*y,localY=-s*x+c*y;
-    return localY&gt;=5&amp;&amp;localY&lt;=98&amp;&amp;Math.abs(localX-.065*localY)&lt;19;
+    return localY>=5&&localY<=98&&Math.abs(localX-.065*localY)<19;
   }
   let hostViewport=null,gyroTilt=0;
   function aimGlobal(gx,gy){
@@ -754,20 +765,20 @@
     const fx=hostViewport.left+hostViewport.width*(986/1536);
     const fy=hostViewport.top+hostViewport.height*(392/1024);
     const dx=gx-fx,dy=gy-fy;
-    targetX=clip(dx/(dx&lt;0?Math.max(fx,320):Math.max(hostViewport.vw-fx,280)),-1,1);
-    targetY=clip(dy/(dy&lt;0?Math.max(fy,240):Math.max(hostViewport.vh-fy,240)),-1,1);
+    targetX=clip(dx/(dx<0?Math.max(fx,320):Math.max(hostViewport.vw-fx,280)),-1,1);
+    targetY=clip(dy/(dy<0?Math.max(fy,240):Math.max(hostViewport.vh-fy,240)),-1,1);
   }
   function aim(p,e) {
     gyroTilt=0;
-    if(hostViewport&amp;&amp;e&amp;&amp;typeof e.clientX==='number'){
+    if(hostViewport&&e&&typeof e.clientX==='number'){
       aimGlobal(hostViewport.left+e.clientX,hostViewport.top+e.clientY);
       return;
     }
-    targetX=clip((p.x-986)/(p.x&lt;986?550:460),-1,1);
-    targetY=clip((p.y-392)/(p.y&lt;392?350:430),-1,1);
+    targetX=clip((p.x-986)/(p.x<986?550:460),-1,1);
+    targetY=clip((p.y-392)/(p.y<392?350:430),-1,1);
   }
   function home() { targetX=0;targetY=0;gyroTilt=0; }
-  svg.addEventListener('pointermove',e=&gt;{
+  svg.addEventListener('pointermove',e=>{
     const p=pointInArt(e);if(!p)return;
     if(earGrip){
       if(e.pointerId===earGrip.id)earGrip.p=p;
@@ -778,8 +789,8 @@
     const [x,y]=relativeToPin(p);
     pull.target=clip(Math.atan2(-x,Math.max(y,3))+pull.bias,-.72,.72);
   });
-  svg.addEventListener('pointerdown',e=&gt;{
-    const p=pointInArt(e);if(!p||earGrip||pull.grip!==null||(e.button!=null&amp;&amp;e.button!==0))return;
+  svg.addEventListener('pointerdown',e=>{
+    const p=pointInArt(e);if(!p||earGrip||pull.grip!==null||(e.button!=null&&e.button!==0))return;
     const ear=ears[e.target?.closest?.('[data-ear]')?.getAttribute('data-ear')];
     if(ear){beginEar(ear,p,e);return;}
     const [x,y]=relativeToPin(p);
@@ -790,46 +801,46 @@
       return;
     }
     aim(p,e);
-    if(e.pointerType!=='mouse'&amp;&amp;e.isPrimary!==false){
+    if(e.pointerType!=='mouse'&&e.isPrimary!==false){
       touch=e.pointerId;
       try{svg.setPointerCapture(touch);}catch(_){}
     }
   });
   function release(e) {
-    if(earGrip&amp;&amp;e.pointerId===earGrip.id){
+    if(earGrip&&e.pointerId===earGrip.id){
       letGoEar();
-      const p=e.type==='pointerup'&amp;&amp;e.pointerType==='mouse'?pointInArt(e):null;
-      if(p&amp;&amp;p.x&gt;=0&amp;&amp;p.x&lt;=1536&amp;&amp;p.y&gt;=0&amp;&amp;p.y&lt;=1024)aim(p,e);else if(!hostViewport)home();
+      const p=e.type==='pointerup'&&e.pointerType==='mouse'?pointInArt(e):null;
+      if(p&&p.x>=0&&p.x<=1536&&p.y>=0&&p.y<=1024)aim(p,e);else if(!hostViewport)home();
     }
     if(e.pointerId===pull.grip)pull.grip=null;
     if(e.pointerId===touch){touch=null;if(!hostViewport)home();}
   }
   svg.addEventListener('pointerup',release);
-  svg.addEventListener('pointercancel',e=&gt;{
+  svg.addEventListener('pointercancel',e=>{
     release(e);
-    if(!hostViewport&amp;&amp;!earGrip&amp;&amp;touch===null&amp;&amp;pull.grip===null)home();
+    if(!hostViewport&&!earGrip&&touch===null&&pull.grip===null)home();
   });
   svg.addEventListener('lostpointercapture',release);
   win.addEventListener('pointerup',release);
-  svg.addEventListener('pointerleave',()=&gt;{
-    if(earGrip&amp;&amp;!earGrip.captured)letGoEar();
-    if(!hostViewport&amp;&amp;!earGrip&amp;&amp;touch===null&amp;&amp;pull.grip===null)home();
+  svg.addEventListener('pointerleave',()=>{
+    if(earGrip&&!earGrip.captured)letGoEar();
+    if(!hostViewport&&!earGrip&&touch===null&&pull.grip===null)home();
   });
-  win.addEventListener('message',ev=&gt;{
+  win.addEventListener('message',ev=>{
     const d=ev.data;if(!d||typeof d!=='object')return;
     if(d.type==='kigtts-viewport'){
       hostViewport=d;
     }else if(d.type==='kigtts-pointer'){
       gyroTilt=0;
-      if(!earGrip&amp;&amp;touch===null&amp;&amp;pull.grip===null)aimGlobal(d.clientX,d.clientY);
+      if(!earGrip&&touch===null&&pull.grip===null)aimGlobal(d.clientX,d.clientY);
     }else if(d.type==='kigtts-gyro'){
-      if(!earGrip&amp;&amp;touch===null&amp;&amp;pull.grip===null){
+      if(!earGrip&&touch===null&&pull.grip===null){
         targetX=clip(d.x,-1,1);
         targetY=clip(d.y,-1,1);
         gyroTilt=clip(d.x*.52,-.58,.58);
       }
     }else if(d.type==='kigtts-home'){
-      if(!earGrip&amp;&amp;touch===null&amp;&amp;pull.grip===null)home();
+      if(!earGrip&&touch===null&&pull.grip===null)home();
     }
   });
   function clearInteraction(){letGoEar();touch=null;pull.grip=null;home();}
@@ -839,9 +850,9 @@
   let t=0, nextBlink=1.85, blinkStart=-10, doublePending=false;
   let nextGlance=2.65, glanceX=0, glanceY=0;
   function blinking(age) {
-    if(age&lt;0||age&gt;=.265)return 0;
-    if(age&lt;.098)return smooth(0,.098,age);
-    if(age&lt;.129)return 1;
+    if(age<0||age>=.265)return 0;
+    if(age<.098)return smooth(0,.098,age);
+    if(age<.129)return 1;
     return 1-smooth(.129,.265,age);
   }
   function physics(dt,quiet,loopDuration=0) {
@@ -890,19 +901,19 @@
 
   // Keep a declarative breathing/blinking version alive in script-free SVG image contexts.
   // Only switch it off after all interactive bindings have initialized successfully.
-  svg.querySelectorAll('.passive').forEach(n=&gt;n.remove());
+  svg.querySelectorAll('.passive').forEach(n=>n.remove());
   let last=0, raf=0;
   function frame(now) {
     raf=win.requestAnimationFrame(frame);
-    if(last&amp;&amp;now-last&lt;14.5)return;
+    if(last&&now-last<14.5)return;
     const delta=last?Math.min((now-last)/1000,.050):1/60;
     last=now;
     const n=Math.ceil(delta/.0083),step=delta/n;
-    for(let j=0;j&lt;n;j++)physics(step,motion.matches);
-    if(t&gt;=nextGlance){glanceX=Math.random()*2-1;glanceY=Math.random()*2-1;nextGlance=t+1.8+Math.random()*3;}
-    if(t&gt;=nextBlink){
+    for(let j=0;j<n;j++)physics(step,motion.matches);
+    if(t>=nextGlance){glanceX=Math.random()*2-1;glanceY=Math.random()*2-1;nextGlance=t+1.8+Math.random()*3;}
+    if(t>=nextBlink){
       blinkStart=t;
-      if(!doublePending&amp;&amp;Math.random()&lt;.13){nextBlink=t+.40+Math.random()*.07;doublePending=true;}
+      if(!doublePending&&Math.random()<.13){nextBlink=t+.40+Math.random()*.07;doublePending=true;}
       else{nextBlink=t+2.9+Math.random()*2.7;doublePending=false;}
     }
     const bl=blinking(t-blinkStart),br=blinking(t-blinkStart-.008);
@@ -910,7 +921,7 @@
     paintSkin();
     eyes[0](bl,irisX.x,irisY.x);eyes[1](br,irisX.x,irisY.x);
   }
-  svg.ownerDocument.addEventListener('visibilitychange',()=&gt;{
+  svg.ownerDocument.addEventListener('visibilitychange',()=>{
     win.cancelAnimationFrame(raf);last=0;
     if(svg.ownerDocument.hidden)clearInteraction();
     else raf=win.requestAnimationFrame(frame);
@@ -919,3 +930,6 @@
 })();
 </script>
 </svg>
+
+</body>
+</html>

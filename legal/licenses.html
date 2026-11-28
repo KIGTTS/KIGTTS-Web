@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eff9f6">
+  <title>KIGTTS 1.0.0 开源许可与第三方声明｜KIGTTS</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..900&family=Noto+Sans+SC:wght@400..900&family=Noto+Sans+TC:wght@400..900&display=swap">
+  <link rel="stylesheet" href="../legal/style.css?v=1">
+  <style>:root{--bloom-mask:url("../assets/bloom.svg");--core-mask:url("../assets/flower-core.svg")}</style>
+</head>
+<body>
+  <div class="legal-ambient" aria-hidden="true">
+    <span class="amb-flower amb-flower-tr"></span>
+    <span class="amb-flower amb-flower-bl"></span>
+  </div>
+
+  <div class="legal-shell">
+    <header class="legal-topbar">
+      <a class="brand-link" href="../" aria-label="返回 KIGTTS 官网首页">
+        <img src="../assets/wordmark.svg" alt="KIGTTS" width="128" height="23">
+      </a>
+      <nav class="legal-nav" aria-label="法律文档导航">
+        <a class="nav-pill" href="../legal/privacy.html">隐私政策</a>
+        <a class="nav-pill" href="../legal/terms.html">用户协议</a>
+        <a class="nav-pill" href="../legal/licenses.html" aria-current="page">开源许可</a>
+        <a class="nav-pill is-home" href="../">返回官网</a>
+      </nav>
+    </header>
+
+    <section class="legal-hero">
+      <span class="hero-kicker">KIGTTS 1.0.0 · 开源许可与第三方声明</span>
+      <h1>KIGTTS 1.0.0 开源许可与第三方声明</h1>
+      <div class="hero-meta">
+        <p>本清单对应 Android 1.0.0（构建号 10000，包名 <code>com.lhtstudio.kigtts.app</code>）。核对的 APK SHA-256 为 <code>ffc4ecf9463c5ba60da78c9d5c22b2ba5ece387dca357d9499361a830f969368</code>。</p>
+      </div>
+    </section>
+
+    <article class="legal-card">
+      <h2>KIGTTS 源码与内置功能</h2>
+      <div class="table-wrap"><table><thead><tr><th>组件</th><th>许可或声明</th><th>源码或完整许可</th></tr></thead><tbody><tr><td>KIGTTS 宿主中按仓库 MIT 许可提供的源码</td><td>MIT，Copyright © 2026 LHT02</td><td><a href="https://github.com/KIGTTS/KIGTTSNEXT/tree/fb6b34ea289c95842c5e7fc1c902932aeacbeacf" target="_blank" rel="noopener">APK 对应的仓库提交</a> · <a href="licenses/KIGTTS-MIT.txt">MIT 原文</a></td></tr><tr><td>内置朗读服务 <code>reading/</code></td><td>GPL-3.0-only。保留移入的朗读、缓存及系统合成路由代码的原许可</td><td><a href="https://github.com/KIGTTS/KIGTTSNEXT/tree/fb6b34ea289c95842c5e7fc1c902932aeacbeacf/reading" target="_blank" rel="noopener">对应版本源码</a> · <a href="licenses/GPL-3.0.txt">GPL 3.0 原文</a></td></tr><tr><td>内置识别服务 <code>speech-recognition/</code>、拓展市场 <code>market/</code></td><td>MIT</td><td><a href="https://github.com/KIGTTS/KIGTTSNEXT/tree/fb6b34ea289c95842c5e7fc1c902932aeacbeacf/speech-recognition" target="_blank" rel="noopener">识别服务</a> · <a href="https://github.com/KIGTTS/KIGTTSNEXT/tree/fb6b34ea289c95842c5e7fc1c902932aeacbeacf/market" target="_blank" rel="noopener">拓展市场</a></td></tr><tr><td>插件 SDK</td><td>MIT</td><td><a href="https://github.com/KIGTTS/plugin-sdk/tree/827a9c3f01c309f178712a77d1a6253cff622720" target="_blank" rel="noopener">构建所用 SDK 提交</a></td></tr><tr><td>AI 助手、插件编辑器、原生构建扩展</td><td>APK 内嵌资源均为 1.0.0，清单声明 MIT。插件编辑器包含 MIT 许可的 LuaJ 3.0.1</td><td><a href="licenses/bundled/">三项功能的许可与声明</a> · <a href="https://github.com/luaj/luaj" target="_blank" rel="noopener">LuaJ</a></td></tr></tbody></table></div>
+      <p>完整源码请按 APK 对应的提交获取，并初始化 <code>.sdk</code> 子模块。模块源文件和第三方组件中的声明同样适用。每次原位替换 APK 时，应同时更新此次二进制对应的源码提交、校验值及许可说明。</p>
+      <h2>随 APK 分发的第三方组件</h2>
+      <div class="table-wrap"><table><thead><tr><th>组件</th><th>许可或声明</th><th>参考</th></tr></thead><tbody><tr><td>AndroidX、Compose、Glance、CameraX、Media3、WebKit、HEIF Writer、Kotlin 和 kotlinx.coroutines</td><td>Apache-2.0。具体模块版本以构建依赖和 APK 元数据为准</td><td><a href="https://github.com/androidx/androidx" target="_blank" rel="noopener">AndroidX</a> · <a href="https://github.com/JetBrains/kotlin" target="_blank" rel="noopener">Kotlin</a> · <a href="https://github.com/Kotlin/kotlinx.coroutines" target="_blank" rel="noopener">kotlinx.coroutines</a> · <a href="licenses/Apache-2.0.txt">Apache 2.0 原文</a></td></tr><tr><td>Material Symbols Rounded 和 Material Color Utilities</td><td>Apache-2.0。Material Symbols 使用静态裁剪版，Material Color Utilities 保留 Google 版权声明</td><td><a href="https://github.com/google/material-design-icons" target="_blank" rel="noopener">Material Symbols</a> · <a href="licenses/NOTICE-material-color.txt">颜色工具声明</a></td></tr><tr><td>AndroidSVG 1.4、HiddenApiBypass 6.1、ZXing core 3.5.4</td><td>Apache-2.0</td><td><a href="https://github.com/BigBadaboom/androidsvg" target="_blank" rel="noopener">AndroidSVG</a> · <a href="https://github.com/LSPosed/AndroidHiddenApiBypass" target="_blank" rel="noopener">HiddenApiBypass</a> · <a href="https://github.com/zxing/zxing" target="_blank" rel="noopener">ZXing</a></td></tr><tr><td>CommonMark 及 Markdown 扩展、Autolink</td><td>CommonMark 0.24.0 为 BSD-2-Clause，Autolink 为 MIT</td><td><a href="licenses/commonmark-BSD-2-Clause.txt">CommonMark 原文</a> · <a href="licenses/autolink-MIT.txt">Autolink 原文</a></td></tr><tr><td>Smartcrop</td><td>MIT，保留上游版权声明</td><td><a href="licenses/smartcrop-MIT.txt">Smartcrop 原文</a></td></tr><tr><td>Remix Icon 社交平台图标</td><td>Remix Icon License v1.0</td><td><a href="licenses/Remix-Icon-License.txt">官方许可原文</a></td></tr><tr><td>GeoNames 地名资料</td><td>CC BY 4.0。离线索引对数据作地区筛选、字段压缩和部分中文别名补充</td><td><a href="licenses/NOTICE-photo-places.txt">数据来源与变更声明</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></td></tr><tr><td>KIGARFACE Five-Point Tracking SDK 1.1.8 所带上游组件</td><td>OpenCV 4.12 为 Apache-2.0，ONNX Runtime 1.24.3 为 MIT 并附第三方声明，YuNet 上游许可为 BSD-3-Clause</td><td><a href="licenses/kigarface/">随包许可与版权声明</a></td></tr></tbody></table></div>
+      <p>构建工具链、字体、语音引擎、模型、贴纸与其他市场资源可独立下载，各自以分发包中的许可和作者声明为准。KIGTTS 字标、看板娘、美术素材和第三方标识按各自的权利声明使用。</p>
+    </article>
+
+    <footer class="legal-footer">
+      <div class="footer-links">
+        <a href="../legal/privacy.html">隐私政策</a>
+        <a href="../legal/terms.html">用户协议</a>
+        <a href="../legal/licenses.html">开源许可与第三方声明</a>
+        <a href="../legacy/legal/android.html">Legacy 0.1.9 法律文档</a>
+      </div>
+      <span>赣ICP备2026008578号-2　© 2026 LHT STUDIO</span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import { SUPPORTED_LANGS, TRANSLATIONS, WATERFALL_ICON_COLUMNS } from './i18n.js?v=24';
+import { SUPPORTED_LANGS, TRANSLATIONS, WATERFALL_ICON_COLUMNS } from './i18n.js?v=25';
 
 // 0. 开屏花型旋转加载进度（真实追踪首屏素材/字体/页面就绪并在完成后模糊淡出）
 const pageLoader = document.getElementById('page-loader');
@@ -483,7 +483,7 @@ function syncMascot() {
   frame.title = 'KIGTTS 兔耳少女互动立绘';
   frame.tabIndex = -1;
   frame.setAttribute('sandbox', 'allow-scripts');
-  frame.src = mascotImg.src;
+  frame.src = mascotImg.dataset.interactiveSrc || 'assets/mascot-interactive.html';
   frame.addEventListener('load', () => {
     if (mascotFrame !== frame) return;
     frame.classList.add('ready');
@@ -899,6 +899,9 @@ function normalizeLang(raw) {
 // 6. 下载区动态二维码（默认官网二维码，悬停 QQ 群/群号切换对应群二维码）、一键复制与 Cookie/BGM 管理
 const copyBtn = document.getElementById('copy-group');
 const copyLabel = document.getElementById('copy-group-label');
+const dlPrimaryRow = document.getElementById('dl-primary-row');
+const dlBtnModelscope = document.getElementById('dl-btn-modelscope');
+const dlBtnGithub = document.getElementById('dl-btn-github');
 const dlQrBox = document.getElementById('dl-qr-box');
 const dlQrTitle = document.getElementById('dl-qr-title');
 const dlQrSub = document.getElementById('dl-qr-sub');
@@ -906,6 +909,20 @@ const dlQrImgs = Array.from(document.querySelectorAll('.dl-qr-img'));
 const dlQqTriggers = Array.from(document.querySelectorAll('.dl-qq-trigger'));
 let dlQrMode = 'site';
 let copyTimer = 0;
+
+function syncDownloadOrderUi(lang = activeLang) {
+  if (!dlPrimaryRow || !dlBtnModelscope || !dlBtnGithub) return;
+  const isZh = lang === 'zh-CN' || lang === 'zh-TW';
+  if (isZh) {
+    dlPrimaryRow.append(dlBtnModelscope, dlBtnGithub);
+    dlBtnModelscope.className = 'btn btn-lime';
+    dlBtnGithub.className = 'btn-glass';
+  } else {
+    dlPrimaryRow.append(dlBtnGithub, dlBtnModelscope);
+    dlBtnGithub.className = 'btn btn-lime';
+    dlBtnModelscope.className = 'btn-glass';
+  }
+}
 
 function syncDownloadQrUi(mode = dlQrMode) {
   if (!dlQrBox) return;
@@ -1098,6 +1115,7 @@ function applyLanguage(code, persist = true) {
 
   syncBgmUi();
   syncCookieUi();
+  syncDownloadOrderUi(normalized);
   syncDownloadQrUi(dlQrMode);
   if (mobileMenuBtn) {
     mobileMenuBtn.setAttribute('aria-label', mobileMenuOpen ? dict.menuCloseAria : dict.menuOpenAria);

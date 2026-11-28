@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eff9f6">
+  <title>内置扩展许可与声明（AI 助手 / 插件编辑器 / 原生构建）｜KIGTTS</title>
+  <link rel="icon" type="image/svg+xml" href="../../../assets/mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..900&family=Noto+Sans+SC:wght@400..900&family=Noto+Sans+TC:wght@400..900&display=swap">
+  <link rel="stylesheet" href="../../../legal/style.css?v=1">
+  <style>:root{--bloom-mask:url("../../../assets/bloom.svg");--core-mask:url("../../../assets/flower-core.svg")}</style>
+</head>
+<body>
+  <div class="legal-ambient" aria-hidden="true">
+    <span class="amb-flower amb-flower-tr"></span>
+    <span class="amb-flower amb-flower-bl"></span>
+  </div>
+  <div class="legal-shell">
+    <header class="legal-topbar">
+      <a class="brand-link" href="../../../" aria-label="返回 KIGTTS 官网首页">
+        <img src="../../../assets/wordmark.svg" alt="KIGTTS" width="128" height="23">
+      </a>
+      <nav class="legal-nav" aria-label="法律文档导航">
+        <a class="nav-pill" href="../../../legal/privacy.html">隐私政策</a>
+        <a class="nav-pill" href="../../../legal/terms.html">用户协议</a>
+        <a class="nav-pill" href="../../../legal/licenses.html" aria-current="page">开源许可</a>
+        <a class="nav-pill is-home" href="../../../">返回官网</a>
+      </nav>
+    </header>
+    <section class="legal-hero">
+      <span class="hero-kicker">KIGTTS 1.0.0 · BUNDLED PLUGINS</span>
+      <h1>内置扩展许可与声明（AI 助手 / 插件编辑器 / 原生构建）</h1>
+    </section>
+    <article class="legal-card">
+      <p>以下为随 KIGTTS 1.0.0 APK 内嵌分发的 AI 助手、插件编辑器与原生构建扩展的许可及第三方声明原文。</p><div class="file-grid"><a class="file-card" href="assistant/NOTICE.md"><strong>assistant/NOTICE.md</strong><span>262 B · 查看原文 ↗</span></a><a class="file-card" href="assistant/PLUGIN-LICENSE.txt"><strong>assistant/PLUGIN-LICENSE.txt</strong><span>1.0 KB · 查看原文 ↗</span></a><a class="file-card" href="editor/NOTICE.md"><strong>editor/NOTICE.md</strong><span>616 B · 查看原文 ↗</span></a><a class="file-card" href="editor/PLUGIN-LICENSE.txt"><strong>editor/PLUGIN-LICENSE.txt</strong><span>1.0 KB · 查看原文 ↗</span></a><a class="file-card" href="editor/luaj.txt"><strong>editor/luaj.txt</strong><span>1.1 KB · 查看原文 ↗</span></a><a class="file-card" href="native-builder/NOTICE.md"><strong>native-builder/NOTICE.md</strong><span>598 B · 查看原文 ↗</span></a><a class="file-card" href="native-builder/PLUGIN-LICENSE.txt"><strong>native-builder/PLUGIN-LICENSE.txt</strong><span>1.0 KB · 查看原文 ↗</span></a></div><h2>声明与许可摘要</h2><h3>assistant/NOTICE.md</h3><pre class="notice-preview">Cloud Agent is an independently installable MIT plugin. Provider SDKs are not bundled.
+HTTP and Server-Sent Events use the Android platform; coroutine and serialization APIs
+are supplied by KIGTTS plugin API 9. API keys belong to the user and are never shipped.</pre><h3>assistant/PLUGIN-LICENSE.txt</h3><pre class="notice-preview">MIT License
+
+Copyright (c) 2026 LHT02
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre><h3>editor/NOTICE.md</h3><pre class="notice-preview"># Lua 工具插件
+
+本插件是独立的 MIT Android DEX 包，Lua 解释器与源包管理均不链接到主程序。
+
+依赖 LuaJ 3.0.1，MIT，Copyright (c) 2007 LuaJ。完整许可证见 licenses/luaj.txt。
+官方源码与受限环境示例：https://github.com/luaj/luaj 。
+
+仅加载基础、数学、字符串、表和 bit32 库。按 LuaJ 的 DebugLib 指令回调限制运行预算，
+脚本看不到 debug、Java 反射、操作系统、文件系统、包加载器或协程库。
+这限制的是源脚本能力，不构成操作系统级沙盒；可信原生插件包仍在宿主应用 UID 下运行。</pre><h3>editor/PLUGIN-LICENSE.txt</h3><pre class="notice-preview">MIT License
+
+Copyright (c) 2026 LHT02
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre><h3>editor/luaj.txt</h3><pre class="notice-preview">MIT License
+
+Copyright (c) 2007 LuaJ. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre><h3>native-builder/NOTICE.md</h3><pre class="notice-preview"># 原生构建扩展
+
+扩展的源码、工具链校验、构建调度和专用包签名采用 MIT。
+发布包不携带 ECJ、Kotlin 编译器、D8、Android 平台 JAR 或第三方项目依赖；
+编译器通过用户确认的独立工具链包加载，其作者许可证必须随工具链分发。
+编译器和依赖文件始终留在本扩展的 plugindata 子目录，不链接到主程序。
+
+实际批处理调用依据 Eclipse 官方 BatchCompiler、JetBrains Kotlin CLICompiler 和 Google D8 API。
+测试依赖仅供桌面 JVM 构建回归，不是 Android 工具链兼容性的证明。</pre><h3>native-builder/PLUGIN-LICENSE.txt</h3><pre class="notice-preview">MIT License
+
+Copyright (c) 2026 LHT02
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre><p><a href="../../../legal/licenses.html">← 返回《开源许可与第三方声明》总清单</a></p>
+    </article>
+    <footer class="legal-footer">
+      <div class="footer-links">
+        <a href="../../../legal/privacy.html">隐私政策</a>
+        <a href="../../../legal/terms.html">用户协议</a>
+        <a href="../../../legal/licenses.html">开源许可与第三方声明</a>
+      </div>
+      <span>赣ICP备2026008578号-2　© 2026 LHT STUDIO</span>
+    </footer>
+  </div>
+</body>
+</html>

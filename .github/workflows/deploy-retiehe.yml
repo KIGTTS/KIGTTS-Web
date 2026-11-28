@@ -1,0 +1,76 @@
+name: Deploy to Retiehe Web Hosting
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-retiehe
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Stage static site bundle
+        shell: bash
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp index.html style.css app.js i18n.js _site/
+          cp -r assets legal legacy _site/
+          if [ -f 404.html ]; then cp 404.html _site/; fi
+          if [ -f robots.txt ]; then cp robots.txt _site/; fi
+          if [ -f site.webmanifest ]; then cp site.webmanifest _site/; fi
+
+      - name: Retiehe preflight check
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const root = path.resolve("_site");
+            const files = [];
+            (function walk(dir) {
+              for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, ent.name);
+                if (ent.isDirectory()) walk(full);
+                else files.push(full);
+              }
+            })(root);
+            if (files.length === 0 || files.length > 500) {
+              throw new Error(`Retiehe file count out of range (1..500): ${files.length}`);
+            }
+            const blocked = /\.(docx?|exe|jsx|less|pptx?|sass|scss|tsx?|vue|xlsx?)$/i;
+            let total = 0;
+            for (const f of files) {
+              const st = fs.statSync(f);
+              total += st.size;
+              if (st.size > 5 * 1024 * 1024) {
+                throw new Error(`File exceeds 5 MiB Retiehe limit: ${path.relative(root, f)}`);
+              }
+              if (blocked.test(f)) {
+                throw new Error(`Blocked extension for Retiehe: ${path.relative(root, f)}`);
+              }
+            }
+            console.log(`Retiehe preflight OK: ${files.length}/500 files, ${(total / 1048576).toFixed(2)} MiB total.`);
+          '
+
+      - name: Deploy to Retiehe (kigtts.lhtstudio.com)
+        env:
+          RTH_API_KEY: ${{ secrets.RTH_API_KEY }}
+        shell: bash
+        run: |
+          curl -fsSL https://host.retiehe.com/cli -o /tmp/retiehe-cli.cjs
+          node /tmp/retiehe-cli.cjs --site kigtts.lhtstudio.com --outdir _site
+          rm -f /tmp/retiehe-cli.cjs

@@ -1,4 +1,4 @@
-import { SUPPORTED_LANGS, TRANSLATIONS, WATERFALL_ICON_COLUMNS } from './i18n.js?v=26';
+import { SUPPORTED_LANGS, TRANSLATIONS, WATERFALL_ICON_COLUMNS } from './i18n.js?v=27';
 
 // 0. 开屏花型旋转加载进度（真实追踪首屏素材/字体/页面就绪并在完成后模糊淡出）
 const pageLoader = document.getElementById('page-loader');
@@ -133,6 +133,27 @@ let currentStageIdx = -1;
 let lockedTargetIdx = -1;
 let unlockTimer = 0;
 let scrollTicking = false;
+let lastStableWidth = window.innerWidth;
+let stableVh = Math.max(window.innerHeight, 560);
+
+function updateStableViewport(force = false) {
+  const w = window.innerWidth;
+  // 手机端（尤其是 Edge / Safari）上下工具栏收起与展开只会改变 innerHeight，不触发宽度变化；
+  // 忽略纯高度抖动，防止首屏高度、视差背景与章节探测跟随地址栏乱跳。
+  if (!force && w <= 1024 && Math.abs(w - lastStableWidth) < 24) {
+    return false;
+  }
+  lastStableWidth = w;
+  stableVh = Math.max(window.innerHeight, 560);
+  if (w <= 1024) {
+    const lockedHeroH = Math.max(580, Math.min(window.innerHeight, 860));
+    document.documentElement.style.setProperty('--mobile-hero-h', `${lockedHeroH}px`);
+  } else {
+    document.documentElement.style.removeProperty('--mobile-hero-h');
+  }
+  return true;
+}
+updateStableViewport(true);
 
 function setMobileMenuOpen(open, restoreFocus = false) {
   if (!mobileMenuBtn || !mobileTopDrawer) return;
@@ -203,7 +224,7 @@ function syncActiveStageFromScroll() {
   scrollTicking = false;
   if (!stages.length) return;
 
-  const probeY = window.innerHeight * 0.46;
+  const probeY = stableVh * 0.44;
   let foundIdx = 0;
   let bestDist = Infinity;
 
@@ -245,7 +266,17 @@ function onViewportScroll() {
 if (stages.length) {
   setActiveStageByIndex(0);
   window.addEventListener('scroll', onViewportScroll, { passive: true });
-  window.addEventListener('resize', onViewportScroll, { passive: true });
+  window.addEventListener('resize', () => {
+    if (updateStableViewport(false)) {
+      onViewportScroll();
+    }
+  }, { passive: true });
+  window.addEventListener('orientationchange', () => {
+    window.setTimeout(() => {
+      updateStableViewport(true);
+      onViewportScroll();
+    }, 140);
+  }, { passive: true });
   window.addEventListener('wheel', () => {
     if (lockedTargetIdx !== -1) {
       lockedTargetIdx = -1;
@@ -354,7 +385,7 @@ let smoothScrollY = window.scrollY || 0;
 let parallaxRaf = 0;
 
 function renderParallax(y) {
-  const vh = Math.max(window.innerHeight, 600);
+  const vh = stableVh;
   const flow = y / vh;
 
   if (ambWashWarm) {
@@ -735,7 +766,7 @@ if (albumViewport) {
     trackingSwipe = false;
     const dx = e.clientX - swipeStartX;
     const dy = e.clientY - swipeStartY;
-    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
       goToSlide(dx < 0 ? currentSlideIdx + 1 : currentSlideIdx - 1, false);
     }
   }, { passive: true });

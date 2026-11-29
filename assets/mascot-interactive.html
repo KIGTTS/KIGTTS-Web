@@ -10,7 +10,7 @@
   </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1536" height="1024" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="art-title art-description" style="display:block;width:100%;height:100%;touch-action:none;user-select:none;overflow:hidden;isolation:isolate" fill-rule="nonzero" stroke-linejoin="round" stroke-linecap="round">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1536" height="1024" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="art-title art-description" style="display:block;width:100%;height:100%;touch-action:pan-y;user-select:none;overflow:hidden;isolation:isolate" fill-rule="nonzero" stroke-linejoin="round" stroke-linecap="round">
   <title id="art-title">兔耳少女 · 动态立绘</title>
   <desc id="art-description">移动鼠标或用手指拖动，角色会看向指针，肩膀和身体稍后跟上。按住任意一只兔耳拖动，双眼会眯成「&gt;&lt;」。松开后耳朵回弹，双眼睁开。胸前的拉链拉片也可以单独拖动。</desc>
   <defs>
@@ -780,6 +780,7 @@
   }
   function home() { targetX=0;targetY=0;gyroTilt=0; }
   svg.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch')return;
     const p=pointInArt(e);if(!p)return;
     if(earGrip){
       if(e.pointerId===earGrip.id)earGrip.p=p;
@@ -791,6 +792,7 @@
     pull.target=clip(Math.atan2(-x,Math.max(y,3))+pull.bias,-.72,.72);
   });
   svg.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch')return;
     const p=pointInArt(e);if(!p||earGrip||pull.grip!==null||(e.button!=null&&e.button!==0))return;
     const ear=ears[e.target?.closest?.('[data-ear]')?.getAttribute('data-ear')];
     if(ear){beginEar(ear,p,e);return;}

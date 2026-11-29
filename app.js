@@ -1,4 +1,4 @@
-import { SUPPORTED_LANGS, TRANSLATIONS, WATERFALL_ICON_COLUMNS } from './i18n.js?v=25';
+import { SUPPORTED_LANGS, TRANSLATIONS, WATERFALL_ICON_COLUMNS } from './i18n.js?v=26';
 
 // 0. 开屏花型旋转加载进度（真实追踪首屏素材/字体/页面就绪并在完成后模糊淡出）
 const pageLoader = document.getElementById('page-loader');
@@ -912,8 +912,8 @@ let copyTimer = 0;
 
 function syncDownloadOrderUi(lang = activeLang) {
   if (!dlPrimaryRow || !dlBtnModelscope || !dlBtnGithub) return;
-  const isZh = lang === 'zh-CN' || lang === 'zh-TW';
-  if (isZh) {
+  const preferModelscope = lang === 'zh-CN';
+  if (preferModelscope) {
     dlPrimaryRow.append(dlBtnModelscope, dlBtnGithub);
     dlBtnModelscope.className = 'btn btn-lime';
     dlBtnGithub.className = 'btn-glass';

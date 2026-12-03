@@ -27,6 +27,7 @@
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -41,11 +42,33 @@ h1, h2, h3, p, figure {
 a {
   color: inherit;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {
   font: inherit;
   color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+summary,
+[role="button"],
+a.btn,
+a.btn-glass,
+a.mobile-hud-cta,
+a.mobile-brand,
+a.rail-top-mark,
+a.scroll-cue,
+.rail-nav a,
+.mobile-nav-list a,
+.mobile-ext-link {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 img {
@@ -968,6 +991,14 @@ body[data-rail-theme="dark"] .qr-hover-below .qr-hover-url {
 
 .btn-glass.btn-sm:hover {
   border-radius: 12px;
+}
+
+.btn-glass:active,
+.album-tab:active,
+.m-lang-btn:active,
+.phrase-btn:active,
+.theme-swatch:active {
+  transform: scale(0.96);
 }
 
 /* ==========================================================================

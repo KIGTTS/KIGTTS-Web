@@ -109,7 +109,7 @@ export const TRANSLATIONS = {
     f2Tag: '朗读聆听',
     f2Title: '不想开口就让手机念，太吵听不清就看字',
     f2Desc: '打开「聆听」，别人说什么直接变成字，看完点一下就能回。想换个音色念也行，不过得去拓展市场装个插件。',
-    f2LivePill: '听到：三点钟舞台集合合影 → 收到啦！',
+    f2LivePill: '后勤：等会漫展结束后吃啥',
     phone2Alt: 'KIGTTS 聆听字幕与回应界面',
 
     f3Tag: '特效相机',
@@ -309,7 +309,7 @@ export const TRANSLATIONS = {
     f2Tag: '朗讀聆聽',
     f2Title: '不想開口就讓手機唸，太吵聽不清就看字',
     f2Desc: '打開「聆聽」，別人說什麼直接變成字，看完點一下就能回。想換個音色唸也行，不過得去拓展市集裝個外掛。',
-    f2LivePill: '聽到：三點鐘舞台集合合影 → 收到啦！',
+    f2LivePill: '後勤：等下漫展結束後吃啥',
     phone2Alt: 'KIGTTS 聆聽字幕與回應介面',
 
     f3Tag: '特效相機',
@@ -507,7 +507,7 @@ export const TRANSLATIONS = {
     f2Tag: 'Voice & Listen',
     f2Title: 'Let Your Phone Speak, or Read When It Gets Loud',
     f2Desc: 'Turn on Listen to see what others say as text, then tap to reply. Want a different voice? Just grab a plugin from the Extension Market.',
-    f2LivePill: 'Heard: Group photo at the stage at 3 PM → Got it!',
+    f2LivePill: 'Handler: What should we eat after the con?',
     phone2Alt: 'KIGTTS listening captions and reply screen',
 
     f3Tag: 'FX Camera',
@@ -705,7 +705,7 @@ export const TRANSLATIONS = {
     f2Tag: '낭독·듣기',
     f2Title: '말하기 번거로울 땐 읽어주고, 시끄러울 땐 글자로',
     f2Desc: '「듣기」를 켜면 상대방 말이 바로 글자로 뜨고, 보고 눌러서 답할 수 있어요. 다른 목소리로 읽고 싶다면 확장 마켓에서 플러그인을 설치하면 돼요.',
-    f2LivePill: '들음: 3시에 무대 앞 단체 촬영 → 알겠어요!',
+    f2LivePill: '서포터: 이따 행사 끝나고 뭐 먹을까?',
     phone2Alt: 'KIGTTS 듣기 자막 및 응답 화면',
 
     f3Tag: '카메라',
@@ -903,7 +903,7 @@ export const TRANSLATIONS = {
     f2Tag: '音声・聞き取り',
     f2Title: '話したくないときは読み上げ、うるさいときは文字で',
     f2Desc: '「聞き取り」をオンにすれば相手の言葉がそのまま文字になり、読んでタップするだけで返事できます。声を変えたいときは拡張マーケットからプラグインを入れられます。',
-    f2LivePill: '聞き取り：15時にステージ前で集合撮影 → 了解！',
+    f2LivePill: 'サポート：イベント終わったら何食べる？',
     phone2Alt: 'KIGTTS 聞き取り字幕と返答画面',
 
     f3Tag: 'カメラ',

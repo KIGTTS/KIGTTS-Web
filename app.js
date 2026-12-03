@@ -1,4 +1,4 @@
-import { SUPPORTED_LANGS, TRANSLATIONS, WATERFALL_ICON_COLUMNS } from './i18n.js?v=30';
+import { SUPPORTED_LANGS, TRANSLATIONS, WATERFALL_ICON_COLUMNS } from './i18n.js?v=31';
 
 // 0. 开屏花型旋转加载进度（真实追踪首屏素材/字体/页面就绪并在完成后模糊淡出）
 const pageLoader = document.getElementById('page-loader');
@@ -140,6 +140,8 @@ let stageMetrics = [];
 let cachedMaxScroll = 0;
 let metricsRaf = 0;
 let heroInView = true;
+let dialogueInView = false;
+let pluginsInView = false;
 let mobileScrollPaused = false;
 let mobileScrollResumeTimer = 0;
 
@@ -367,6 +369,12 @@ if (stages.length) {
             } else if (!isMobileViewport) {
               scheduleMascotViewportSync();
             }
+          } else if (target === stages[1]) {
+            dialogueInView = entry.isIntersecting;
+            if (!dialogueInView) resetPreviewParallax();
+          } else if (target === stages[2]) {
+            pluginsInView = entry.isIntersecting;
+            if (!pluginsInView) resetMarketParallax();
           }
         }
       },
@@ -622,9 +630,14 @@ function syncMascot() {
 reducedMotion.addEventListener('change', syncMascot);
 syncMascot();
 
-// 桌面端全屏鼠标跟随（首屏可见时生效，无视差跳变）
+// 桌面端全屏鼠标跟随（首屏立绘 + 第 02/03 屏预览图分层视差，离屏自动零开销）
 window.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+  if (dialogueInView || pluginsInView) {
+    const nx = ((e.clientX / Math.max(window.innerWidth, 1)) - 0.5) * 2;
+    const ny = ((e.clientY / Math.max(window.innerHeight, 1)) - 0.5) * 2;
+    setPreviewParallaxTarget(nx, ny);
+  }
   if (!mascotFrame || !mascotFrame.classList.contains('ready')) return;
   if ((window.scrollY || 0) > window.innerHeight * 1.05) return;
   lastPointerX = e.clientX;
@@ -639,9 +652,11 @@ window.addEventListener('pointermove', e => {
 
 document.documentElement.addEventListener('mouseleave', () => {
   postToMascot({ type: 'kigtts-home' });
+  setPreviewParallaxTarget(0, 0);
 });
 window.addEventListener('blur', () => {
   postToMascot({ type: 'kigtts-home' });
+  setPreviewParallaxTarget(0, 0);
 });
 window.addEventListener('message', e => {
   if (!mascotFrame || e.source !== mascotFrame.contentWindow) return;
@@ -665,14 +680,20 @@ let pendingGyroY = 0;
 
 function flushGyro(now) {
   gyroRaf = 0;
-  if (!heroInView || mobileScrollPaused) return;
+  if (mobileScrollPaused) return;
   if (now - lastGyroSentAt < 30) return;
   lastGyroSentAt = now;
-  postToMascot({ type: 'kigtts-gyro', x: pendingGyroX, y: pendingGyroY });
+  if (heroInView && mascotFrame && mascotFrame.classList.contains('ready')) {
+    postToMascot({ type: 'kigtts-gyro', x: pendingGyroX, y: pendingGyroY });
+  }
+  if (dialogueInView || pluginsInView) {
+    setPreviewParallaxTarget(pendingGyroX, pendingGyroY);
+  }
 }
 
 function queueGyro(nx, ny) {
-  if (!heroInView || mobileScrollPaused) return;
+  if (mobileScrollPaused) return;
+  if (!heroInView && !dialogueInView && !pluginsInView) return;
   pendingGyroX = Math.max(-1, Math.min(1, nx));
   pendingGyroY = Math.max(-1, Math.min(1, ny));
   if (!gyroRaf) {
@@ -682,8 +703,8 @@ function queueGyro(nx, ny) {
 
 function handleDeviceOrientation(e) {
   if (e.gamma == null || e.beta == null) return;
-  if (!heroInView || mobileScrollPaused) return;
-  if (!mascotFrame || !mascotFrame.classList.contains('ready')) return;
+  if (mobileScrollPaused) return;
+  if (!heroInView && !dialogueInView && !pluginsInView) return;
   hasOrientationSensor = true;
 
   const angle = window.screen?.orientation?.angle ?? window.orientation ?? 0;
@@ -711,10 +732,10 @@ function handleDeviceOrientation(e) {
 
 function handleDeviceMotion(e) {
   if (hasOrientationSensor) return;
-  if (!heroInView || mobileScrollPaused) return;
+  if (mobileScrollPaused) return;
+  if (!heroInView && !dialogueInView && !pluginsInView) return;
   const ag = e.accelerationIncludingGravity;
   if (!ag || ag.x == null || ag.y == null) return;
-  if (!mascotFrame || !mascotFrame.classList.contains('ready')) return;
 
   if (baseGravY === null) {
     baseGravY = ag.y;
@@ -770,6 +791,82 @@ const lockSpeakBtn = document.getElementById('lock-speak-btn');
 const themeDemo = document.getElementById('theme-demo');
 const themeSwatches = document.querySelectorAll('.theme-swatch');
 const themeDarkBtn = document.getElementById('theme-dark-btn');
+const cameraDemo = document.getElementById('camera-demo');
+const camFxBtns = document.querySelectorAll('.cam-fx-btn');
+const camShutterBtn = document.getElementById('cam-shutter-btn');
+const spreadArts = albumSpreads.map(s => s.querySelector('.spread-art'));
+const marketArtStage = document.querySelector('.market-art-stage');
+
+let previewTx = 0;
+let previewTy = 0;
+let previewX = 0;
+let previewY = 0;
+let previewParallaxRaf = 0;
+
+function applyPreviewVars(el, x, y) {
+  if (!el) return;
+  el.style.setProperty('--apx', x.toFixed(3));
+  el.style.setProperty('--apy', y.toFixed(3));
+}
+
+function resetPreviewParallax() {
+  for (const el of spreadArts) applyPreviewVars(el, 0, 0);
+}
+
+function resetMarketParallax() {
+  applyPreviewVars(marketArtStage, 0, 0);
+}
+
+function stepPreviewParallax() {
+  previewParallaxRaf = 0;
+  if (reducedMotion.matches) return;
+  previewX += (previewTx - previewX) * 0.14;
+  previewY += (previewTy - previewY) * 0.14;
+  const activeArt = spreadArts[currentSlideIdx];
+  if (dialogueInView && activeArt) {
+    applyPreviewVars(activeArt, previewX, previewY);
+  }
+  if (pluginsInView && marketArtStage) {
+    applyPreviewVars(marketArtStage, previewX, previewY);
+  }
+  if (Math.abs(previewTx - previewX) > 0.002 || Math.abs(previewTy - previewY) > 0.002) {
+    previewParallaxRaf = window.requestAnimationFrame(stepPreviewParallax);
+  }
+}
+
+function setPreviewParallaxTarget(nx, ny) {
+  if (reducedMotion.matches) return;
+  previewTx = Math.max(-1, Math.min(1, nx));
+  previewTy = Math.max(-1, Math.min(1, ny));
+  if (!previewParallaxRaf) {
+    previewParallaxRaf = window.requestAnimationFrame(stepPreviewParallax);
+  }
+}
+
+// Slide 03: 纯矢量特效相机实时切换表情特效（原图 / 嘻嘻 / 不嘻嘻 / 智慧 / 圆框眼镜）+ 快门试拍闪光
+let camFlashTimer = 0;
+if (cameraDemo) {
+  for (const btn of camFxBtns) {
+    btn.addEventListener('click', () => {
+      const fx = btn.dataset.effect || 'none';
+      cameraDemo.dataset.effect = fx;
+      for (const b of camFxBtns) {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      }
+    });
+  }
+  camShutterBtn?.addEventListener('click', () => {
+    cameraDemo.classList.remove('is-flashing');
+    void cameraDemo.offsetWidth;
+    cameraDemo.classList.add('is-flashing');
+    clearTimeout(camFlashTimer);
+    camFlashTimer = window.setTimeout(() => {
+      cameraDemo.classList.remove('is-flashing');
+    }, 380);
+  });
+}
 
 let activeLang = 'zh-CN';
 let activeSpeechLocale = 'zh-CN';
@@ -808,6 +905,10 @@ function goToSlide(rawIdx, focusTab = false) {
     const visible = i === destIdx;
     albumSpreads[i].setAttribute('aria-hidden', String(!visible));
     albumSpreads[i].inert = !visible;
+    if (!visible) applyPreviewVars(spreadArts[i], 0, 0);
+  }
+  if (dialogueInView && spreadArts[destIdx]) {
+    applyPreviewVars(spreadArts[destIdx], previewX, previewY);
   }
 }
 

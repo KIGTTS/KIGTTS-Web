@@ -371,6 +371,7 @@ if (stages.length) {
             }
           } else if (target === stages[1]) {
             dialogueInView = entry.isIntersecting;
+            if (dialogueInView) hydrateDeferredVectors();
             if (!dialogueInView) resetPreviewParallax();
           } else if (target === stages[2]) {
             pluginsInView = entry.isIntersecting;
@@ -842,6 +843,42 @@ function setPreviewParallaxTarget(nx, ny) {
     previewParallaxRaf = window.requestAnimationFrame(stepPreviewParallax);
   }
 }
+
+// Slide 03/05/08 共享纯矢量素材加载器（以 .txt 载入再转 image/svg+xml Blob，彻底规避热铁盒大体积 .svg 502）
+const deferredVectorImgs = Array.from(document.querySelectorAll('img[data-svg-src]'));
+let vectorHydrated = false;
+function hydrateDeferredVectors() {
+  if (vectorHydrated || !deferredVectorImgs.length) return;
+  vectorHydrated = true;
+  const groups = new Map();
+  for (const img of deferredVectorImgs) {
+    const src = img.dataset.svgSrc;
+    if (!src) continue;
+    if (!groups.has(src)) groups.set(src, []);
+    groups.get(src).push(img);
+  }
+  for (const [src, imgs] of groups) {
+    fetch(src)
+      .then(res => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.text();
+      })
+      .then(svgText => {
+        const url = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' }));
+        for (const img of imgs) {
+          img.src = url;
+        }
+      })
+      .catch(() => {
+        for (const img of imgs) {
+          if (img.dataset.fallbackSrc) {
+            img.src = img.dataset.fallbackSrc;
+          }
+        }
+      });
+  }
+}
+onPageLoaderSettled(hydrateDeferredVectors);
 
 // Slide 03: 纯矢量特效相机实时切换表情特效（原图 / 嘻嘻 / 不嘻嘻 / 智慧 / 圆框眼镜）+ 快门试拍闪光
 let camFlashTimer = 0;

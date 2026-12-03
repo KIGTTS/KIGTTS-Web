@@ -3819,7 +3819,7 @@ html[lang="en"] .vp-card {
 .market-bloom-back {
   position: absolute;
   z-index: 1;
-  width: clamp(250px, 26vw, 330px);
+  width: clamp(290px, 29vw, 370px);
   aspect-ratio: 1;
   background: rgba(176, 226, 212, 0.4);
   mask: url("assets/bloom.svg") center / contain no-repeat;
@@ -3830,8 +3830,8 @@ html[lang="en"] .vp-card {
 .market-spark-lime {
   position: absolute;
   z-index: 1;
-  right: 14%;
-  top: 14%;
+  right: 8%;
+  top: 10%;
   width: 82px;
   height: 82px;
   background: rgba(232, 242, 162, 0.78);
@@ -3850,8 +3850,10 @@ html[lang="en"] .vp-card {
 }
 
 .market-mascot-center img {
-  height: clamp(315px, 46dvh, 425px);
+  height: clamp(325px, 47dvh, 435px);
   width: auto;
+  max-width: 100%;
+  object-fit: contain;
   filter: drop-shadow(0 22px 32px rgba(8, 56, 50, 0.17));
 }
 
@@ -6028,7 +6030,7 @@ body[data-rail-theme="dark"] .cookie-btn-accept:hover {
     gap: 1.15rem;
   }
   .market-art-stage {
-    height: clamp(196px, 52vw, 238px);
+    height: clamp(220px, 58vw, 268px);
   }
   .market-waterfall {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -6045,14 +6047,14 @@ body[data-rail-theme="dark"] .cookie-btn-accept:hover {
     height: 22px;
   }
   .market-bloom-back {
-    width: 186px;
+    width: 218px;
   }
   .market-spark-lime {
     width: 48px;
     height: 48px;
   }
   .market-mascot-center img {
-    height: clamp(188px, 48vw, 228px);
+    height: clamp(210px, 55vw, 256px);
   }
   .market-copy-col {
     gap: 0.95rem;

@@ -197,7 +197,7 @@ export const TRANSLATIONS = {
     t3Desc: '想要新声音、相机水印、可爱贴纸或名片边框？去市场里挑喜欢的装上就行。',
     s4Cta: '打开拓展市场',
     s4RepoCta: '查看 GitHub 仓库',
-    s4MascotAlt: '兔耳少女举起 KIGTTS 对白框立绘',
+    s4MascotAlt: '女仆装兔耳少女正在为 KIGTTS 安装插件模块',
 
     // PAGE 04 · 下载与安装
     s5Kicker: '04 · 下载 KIGTTS',
@@ -413,7 +413,7 @@ export const TRANSLATIONS = {
     t3Desc: '想要新聲音、相機浮水印、可愛貼紙或名片邊框？去市集裡挑喜歡的裝上就行。',
     s4Cta: '開啟拓展市集',
     s4RepoCta: '查看 GitHub 倉庫',
-    s4MascotAlt: '兔耳少女舉起 KIGTTS 對白框立繪',
+    s4MascotAlt: '女僕裝兔耳少女正在為 KIGTTS 安裝插件模組',
 
     s5Kicker: '04 · 下載 KIGTTS',
     s5Title: '下載 KIGTTS',
@@ -628,7 +628,7 @@ export const TRANSLATIONS = {
     t3Desc: 'Pick up extra voices, camera watermarks, cute stickers, and card frames whenever you want them.',
     s4Cta: 'Open Extension Market',
     s4RepoCta: 'View on GitHub',
-    s4MascotAlt: 'Chibi mascot holding up the KIGTTS talk board',
+    s4MascotAlt: 'Chibi bunny-ear mascot in maid outfit plugging a module into KIGTTS',
 
     s5Kicker: '04 · Download KIGTTS',
     s5Title: 'Download KIGTTS',
@@ -843,7 +843,7 @@ export const TRANSLATIONS = {
     t3Desc: '새로운 목소리, 카메라 워터마크, 귀여운 스티커와 명함 테두리 중 마음에 드는 걸 골라 담아보세요.',
     s4Cta: '확장 마켓 열기',
     s4RepoCta: 'GitHub 저장소 보기',
-    s4MascotAlt: 'KIGTTS 대화 보드를 들고 있는 캐릭터 일러스트',
+    s4MascotAlt: 'KIGTTS에 플러그인 모듈을 꽂고 있는 메이드복 토끼귀 캐릭터 일러스트',
 
     s5Kicker: '04 · KIGTTS 다운로드',
     s5Title: 'KIGTTS 다운로드',
@@ -1058,7 +1058,7 @@ export const TRANSLATIONS = {
     t3Desc: '新しい声やカメラ透かし、可愛いスタンプ、名刺フレームなど、気に入ったものを手軽に追加できます。',
     s4Cta: '拡張マーケットを開く',
     s4RepoCta: 'GitHub リポジトリを見る',
-    s4MascotAlt: 'KIGTTS ボードを掲げるうさ耳少女',
+    s4MascotAlt: 'KIGTTS にプラグインモジュールを差し込むメイド服のうさ耳少女',
 
     s5Kicker: '04 · KIGTTS をダウンロード',
     s5Title: 'KIGTTS をダウンロード',

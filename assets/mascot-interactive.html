@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>KIGTTS 兔耳少女动态立绘</title>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
-    body > svg { display: block; width: 100%; height: 100%; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; touch-action: pan-y; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
+    body > svg { display: block; width: 100%; height: 100%; touch-action: pan-y; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
   </style>
 </head>
 <body>
@@ -712,7 +712,7 @@
     }
     return {x,y};
   }
-  function beginEar(ear,p,e) {
+  function beginEar(ear,p,e,capture=true,prevent=true) {
     const contact=bodyPoint(p);
     // Locate the material point on the already posed cloth, including a previous rebound.
     let x=contact.x,y=contact.y;
@@ -730,14 +730,17 @@
     x+=extension*ear.nx;y+=extension*ear.ny;
     const binding=bind(x,y,ear.side),posed=earPoint(binding);
     const along=earDistance(ear,x,y),cross=ear.nx*(y-ear.root[1])-ear.ny*(x-ear.root[0]);
+    clearTimeout(earPokeTimer);earPokeTimer=0;
     earGrip={ear,id:e.pointerId,p,binding,along,cross,weight:earWeight(ear,along),
-      offsetX:posed.x-contact.x,offsetY:posed.y-contact.y,captured:false};
+      offsetX:posed.x-contact.x,offsetY:posed.y-contact.y,captured:false,isTouch:e.pointerType==='touch'};
     squeezeEyes(true);
-    e.preventDefault?.();
-    try{
-      svg.setPointerCapture(e.pointerId);
-      earGrip.captured=svg.hasPointerCapture?.(e.pointerId)??true;
-    }catch(_){}
+    if(prevent)e.preventDefault?.();
+    if(capture){
+      try{
+        svg.setPointerCapture(e.pointerId);
+        earGrip.captured=svg.hasPointerCapture?.(e.pointerId)??true;
+      }catch(_){}
+    }
   }
   function updateEar(ear,dt){
     const grip=earGrip?.ear===ear?earGrip:null;
@@ -767,12 +770,80 @@
     for(const eye of eyes)eye(1,irisX.x,irisY.x);
     squeezeEyes(false);
   }
-  function hitPull(x,y){
+  function hitPull(x,y,isTouch=false){
     const c=Math.cos(pull.angle),s=Math.sin(pull.angle);
     const localX=c*x+s*y,localY=-s*x+c*y;
-    return localY>=5&&localY<=98&&Math.abs(localX-.065*localY)<19;
+    const minY=isTouch?-10:5,maxY=isTouch?122:98,halfW=isTouch?42:19;
+    return localY>=minY&&localY<=maxY&&Math.abs(localX-.065*localY)<halfW;
   }
   let hostViewport=null,gyroTilt=0;
+  let pendingTouch=null,touchGazeUntil=0,earPokeTimer=0,touchReturnTimer=0;
+  function notifyHostInteract(){
+    if(!hostActive){hostActive=true;startLoop();}
+    try{win.parent?.postMessage({type:'kigtts-interact'},'*');}catch(_){}
+  }
+  function cancelPendingTouch(){
+    if(!pendingTouch)return;
+    clearTimeout(pendingTouch.holdTimer);
+    pendingTouch=null;
+  }
+  function scheduleTouchReturn(delayMs){
+    clearTimeout(touchReturnTimer);
+    touchGazeUntil=performance.now()+delayMs;
+    touchReturnTimer=setTimeout(()=>{
+      touchReturnTimer=0;
+      if(!earGrip&&touch===null&&pull.grip===null&&!pendingTouch){
+        targetX=0;targetY=0;
+      }
+    },delayMs);
+  }
+  function pokeEar(ear,p){
+    notifyHostInteract();
+    const dir=ear.side==='earL'?-1:1;
+    ear.angle.v=clip(ear.angle.v+dir*2.6,-3.6,3.6);
+    ear.slide.v=clip(ear.slide.v+250,-320,320);
+    headX.v=clip(headX.v+dir*.9,-2.5,2.5);
+    headY.v=clip(headY.v+.55,-2.2,2.2);
+    aim(p,null);
+    squeezeEyes(true);
+    clearTimeout(earPokeTimer);
+    earPokeTimer=setTimeout(()=>{
+      earPokeTimer=0;
+      if(!earGrip){
+        blinkStart=t-.128;nextBlink=Math.max(nextBlink,t+.55);doublePending=false;
+        for(const eye of eyes)eye(1,irisX.x,irisY.x);
+        squeezeEyes(false);
+      }
+    },360);
+    scheduleTouchReturn(1400);
+  }
+  function flickPull(p){
+    notifyHostInteract();
+    const dir=pull.speed===0?(pull.angle>=0?-1:1):-Math.sign(pull.speed);
+    pull.speed=clip(pull.speed+dir*3.8,-4.8,4.8);
+    aim(p,null);
+    scheduleTouchReturn(1200);
+  }
+  function engageTouch(pt,p,e,allowCapture){
+    cancelPendingTouch();
+    notifyHostInteract();
+    touchGazeUntil=performance.now()+6000;
+    clearTimeout(touchReturnTimer);touchReturnTimer=0;
+    if(pt.ear){
+      beginEar(pt.ear,p,e,allowCapture,false);
+      return;
+    }
+    if(pt.isPull){
+      const [x,y]=relativeToPin(p);
+      pull.grip=pt.id;pull.target=pull.angle;
+      pull.bias=pull.angle-Math.atan2(-x,Math.max(y,3));
+      if(allowCapture){try{svg.setPointerCapture(pt.id);}catch(_){}}
+      return;
+    }
+    aim(p,null);
+    touch=pt.id;
+    if(allowCapture){try{svg.setPointerCapture(pt.id);}catch(_){}}
+  }
   function aimGlobal(gx,gy){
     if(!hostViewport)return;
     const fx=hostViewport.left+hostViewport.width*(986/1536);
@@ -792,8 +863,36 @@
   }
   function home() { targetX=0;targetY=0;gyroTilt=0; }
   svg.addEventListener('pointermove',e=>{
-    if(e.pointerType==='touch')return;
     const p=pointInArt(e);if(!p)return;
+    if(e.pointerType==='touch'){
+      if(pendingTouch&&e.pointerId===pendingTouch.id){
+        const dx=e.clientX-pendingTouch.startX,dy=e.clientY-pendingTouch.startY;
+        // 明确垂直滑动意图时立即放弃交互，完全交由浏览器原生滚动
+        if(Math.abs(dy)>7&&Math.abs(dy)>Math.abs(dx)*1.15){
+          cancelPendingTouch();
+          return;
+        }
+        // 明确横向拖拽意图时接管为耳朵/拉链/视线互动（touch-action: pan-y 已锁定当前手势不滚页，触控自带隐式捕获无需手动转移）
+        if(Math.abs(dx)>=6&&Math.abs(dx)>=Math.abs(dy)*.9){
+          engageTouch(pendingTouch,p,e,false);
+        }else{
+          return;
+        }
+      }
+      if(earGrip&&e.pointerId===earGrip.id){
+        earGrip.p=p;
+        return;
+      }
+      if(pull.grip!==null&&e.pointerId===pull.grip){
+        const [x,y]=relativeToPin(p);
+        pull.target=clip(Math.atan2(-x,Math.max(y,3))+pull.bias,-.72,.72);
+        return;
+      }
+      if(touch!==null&&e.pointerId===touch){
+        aim(p,null);
+      }
+      return;
+    }
     if(earGrip){
       if(e.pointerId===earGrip.id)earGrip.p=p;
       return;
@@ -804,12 +903,25 @@
     pull.target=clip(Math.atan2(-x,Math.max(y,3))+pull.bias,-.72,.72);
   });
   svg.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='touch')return;
     const p=pointInArt(e);if(!p||earGrip||pull.grip!==null||(e.button!=null&&e.button!==0))return;
+    if(e.pointerType==='touch'){
+      cancelPendingTouch();
+      const ear=ears[e.target?.closest?.('[data-ear]')?.getAttribute('data-ear')];
+      const [x,y]=relativeToPin(p);
+      const isPull=!ear&&hitPull(x,y,true);
+      const pt={id:e.pointerId,startX:e.clientX,startY:e.clientY,p,ear,isPull,holdTimer:0};
+      pt.holdTimer=setTimeout(()=>{
+        if(pendingTouch!==pt)return;
+        // 长按进入耳朵/拉链/视线互动，不抢占 pointerCapture，若随后向下划动仍可自然滚动
+        engageTouch(pt,pt.p,{pointerId:pt.id,pointerType:'touch'},false);
+      },170);
+      pendingTouch=pt;
+      return;
+    }
     const ear=ears[e.target?.closest?.('[data-ear]')?.getAttribute('data-ear')];
     if(ear){beginEar(ear,p,e);return;}
     const [x,y]=relativeToPin(p);
-    if(hitPull(x,y)){
+    if(hitPull(x,y,false)){
       pull.grip=e.pointerId;pull.target=pull.angle;
       pull.bias=pull.angle-Math.atan2(-x,y);
       try{svg.setPointerCapture(e.pointerId);}catch(_){}
@@ -822,22 +934,57 @@
     }
   });
   function release(e) {
-    if(earGrip&&e.pointerId===earGrip.id){
-      letGoEar();
-      const p=e.type==='pointerup'&&e.pointerType==='mouse'?pointInArt(e):null;
-      if(p&&p.x>=0&&p.x<=1536&&p.y>=0&&p.y<=1024)aim(p,e);else if(!hostViewport)home();
+    if(pendingTouch&&e.pointerId===pendingTouch.id){
+      const pt=pendingTouch;
+      cancelPendingTouch();
+      if(e.type==='pointerup'){
+        const p=pointInArt(e)||pt.p;
+        if(pt.ear){pokeEar(pt.ear,p);}
+        else if(pt.isPull){flickPull(p);}
+        else{
+          notifyHostInteract();
+          aim(p,null);
+          if(Math.hypot(p.x-986,p.y-392)<280){
+            blinkStart=t;nextBlink=Math.max(nextBlink,t+1.4);doublePending=false;
+          }
+          scheduleTouchReturn(1800);
+        }
+      }
     }
-    if(e.pointerId===pull.grip)pull.grip=null;
-    if(e.pointerId===touch){touch=null;if(!hostViewport)home();}
+    if(earGrip&&e.pointerId===earGrip.id){
+      const wasTouch=earGrip.isTouch;
+      letGoEar();
+      if(wasTouch){
+        if(e.type==='pointerup')scheduleTouchReturn(1200);
+        else home();
+      }else{
+        const p=e.type==='pointerup'&&e.pointerType==='mouse'?pointInArt(e):null;
+        if(p&&p.x>=0&&p.x<=1536&&p.y>=0&&p.y<=1024)aim(p,e);else if(!hostViewport)home();
+      }
+    }
+    if(e.pointerId===pull.grip){
+      pull.grip=null;
+      if(e.pointerType==='touch'&&e.type==='pointerup')scheduleTouchReturn(1000);
+    }
+    if(e.pointerId===touch){
+      touch=null;
+      if(e.pointerType==='touch'&&e.type==='pointerup')scheduleTouchReturn(1400);
+      else if(!hostViewport)home();
+    }
   }
   svg.addEventListener('pointerup',release);
   svg.addEventListener('pointercancel',e=>{
+    cancelPendingTouch();
     release(e);
     if(!hostViewport&&!earGrip&&touch===null&&pull.grip===null)home();
   });
-  svg.addEventListener('lostpointercapture',release);
+  svg.addEventListener('lostpointercapture',e=>{
+    if(e.target!==svg||e.pointerType==='touch')return;
+    release(e);
+  });
   win.addEventListener('pointerup',release);
-  svg.addEventListener('pointerleave',()=>{
+  svg.addEventListener('pointerleave',e=>{
+    if(e.pointerType==='touch')return;
     if(earGrip&&!earGrip.captured)letGoEar();
     if(!hostViewport&&!earGrip&&touch===null&&pull.grip===null)home();
   });
@@ -849,18 +996,18 @@
       gyroTilt=0;
       if(!earGrip&&touch===null&&pull.grip===null)aimGlobal(d.clientX,d.clientY);
     }else if(d.type==='kigtts-gyro'){
-      if(!earGrip&&touch===null&&pull.grip===null){
+      if(!earGrip&&touch===null&&pull.grip===null&&!pendingTouch&&!earPokeTimer&&performance.now()>=touchGazeUntil){
         targetX=clip(d.x,-1,1);
         targetY=clip(d.y,-1,1);
         gyroTilt=clip(d.x*.52,-.58,.58);
       }
     }else if(d.type==='kigtts-home'){
-      if(!earGrip&&touch===null&&pull.grip===null)home();
+      if(!earGrip&&touch===null&&pull.grip===null&&!pendingTouch)home();
     }else if(d.type==='kigtts-active'){
       setHostActive(Boolean(d.active));
     }
   });
-  function clearInteraction(){letGoEar();touch=null;pull.grip=null;home();}
+  function clearInteraction(){cancelPendingTouch();if(earPokeTimer){clearTimeout(earPokeTimer);earPokeTimer=0;squeezeEyes(false);}clearTimeout(touchReturnTimer);touchReturnTimer=0;letGoEar();touch=null;pull.grip=null;home();}
   win.addEventListener('blur',clearInteraction);
 
   const motion=win.matchMedia('(prefers-reduced-motion: reduce)');

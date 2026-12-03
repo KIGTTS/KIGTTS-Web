@@ -603,6 +603,7 @@ function syncMascot() {
   frame.className = 'mascot-art mascot-frame';
   frame.title = 'KIGTTS 兔耳少女互动立绘';
   frame.tabIndex = -1;
+  frame.setAttribute('scrolling', 'no');
   frame.setAttribute('sandbox', 'allow-scripts');
   frame.src = mascotImg.dataset.interactiveSrc || 'assets/mascot-interactive.html';
   frame.addEventListener('load', () => {
@@ -641,6 +642,16 @@ document.documentElement.addEventListener('mouseleave', () => {
 });
 window.addEventListener('blur', () => {
   postToMascot({ type: 'kigtts-home' });
+});
+window.addEventListener('message', e => {
+  if (!mascotFrame || e.source !== mascotFrame.contentWindow) return;
+  if (e.data && e.data.type === 'kigtts-interact') {
+    if (mobileScrollPaused) {
+      mobileScrollPaused = false;
+      clearTimeout(mobileScrollResumeTimer);
+      syncMascotActiveState(true);
+    }
+  }
 });
 
 // 移动端重力感应 / 陀螺仪倾角跟随（兼容 Android 直连与 iOS 手势授权）

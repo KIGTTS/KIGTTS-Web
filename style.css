@@ -3715,12 +3715,15 @@ body[data-rail-theme="dark"] .cookie-btn-accept:hover {
     opacity: 0.75;
   }
 
-  /* 手机/平板端首页动图仅保留待机动画与陀螺仪跟随，彻底交还原生垂直滚动 */
+  /* 手机/平板端首页动图允许点按与横向拖拽交互，同时以 touch-action: pan-y 彻底交还原生垂直滚动 */
   .home-mascot-stage,
   .mascot-clip,
   .mascot-frame {
-    pointer-events: none;
+    pointer-events: auto;
     touch-action: pan-y;
+  }
+  .mascot-arch {
+    pointer-events: none;
   }
 
   /* 手机/平板端移除开屏全页高斯模糊重绘，保留平滑缩放淡出以消除首屏显影掉帧 */
@@ -5253,8 +5256,11 @@ body[data-rail-theme="dark"] .cookie-btn-accept:hover {
   .home-mascot-stage,
   .mascot-clip,
   .mascot-frame {
-    pointer-events: none;
+    pointer-events: auto;
     touch-action: pan-y;
+  }
+  .mascot-arch {
+    pointer-events: none;
   }
 }
 

@@ -988,7 +988,8 @@ body[data-rail-theme="dark"] .qr-hover-below .qr-hover-url {
   position: absolute;
   inset: -12%;
   opacity: 0;
-  will-change: opacity, transform;
+  will-change: opacity;
+  transform: translateZ(0);
 }
 
 .amb-wash-warm {
@@ -1059,11 +1060,22 @@ body[data-rail-theme="dark"] .qr-hover-below .qr-hover-url {
   position: relative;
   isolation: isolate;
   overflow-x: clip;
+  contain: layout style;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 3.8rem max(6.4rem, var(--gutter));
+}
+
+/* 离屏主屏与未激活幻灯片暂停所有装饰性无限动画，视觉零差异且显著降低移动端 CPU/GPU 占用 */
+.page-stage:not(.is-in-view) *,
+.page-stage:not(.is-in-view) *::before,
+.page-stage:not(.is-in-view) *::after,
+.album-spread[aria-hidden="true"] *,
+.album-spread[aria-hidden="true"] *::before,
+.album-spread[aria-hidden="true"] *::after {
+  animation-play-state: paused !important;
 }
 
 .stage-bg {
@@ -1083,9 +1095,8 @@ body[data-rail-theme="dark"] .qr-hover-below .qr-hover-url {
   letter-spacing: -0.04em;
   color: rgba(3, 131, 135, 0.055);
   user-select: none;
-  will-change: transform, opacity;
   transition: opacity 0.7s var(--ease);
-  transform: translate3d(0, var(--wm-y, 0px), 0);
+  transform: translate3d(0, 0, 0);
   opacity: 0.45;
 }
 
@@ -1495,6 +1506,7 @@ html[lang="ko"] .display-h2 {
   aspect-ratio: 3 / 2;
   border: 0;
   visibility: hidden;
+  transform: translateZ(0);
 }
 
 .mascot-frame.ready {
@@ -1671,6 +1683,7 @@ html[lang="ko"] .display-h2 {
 .album-spread {
   flex: 0 0 100%;
   min-width: 0;
+  contain: layout style;
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   align-items: center;
@@ -2743,6 +2756,7 @@ html[lang="ko"] .display-h2 {
 .market-waterfall {
   position: absolute;
   inset: -8% -4%;
+  contain: layout paint;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.9rem;
@@ -2857,21 +2871,22 @@ html[lang="ko"] .display-h2 {
   z-index: 2;
   display: grid;
   place-items: center;
+  will-change: transform;
+  animation: standFloat 5s ease-in-out infinite;
 }
 
 .market-mascot-center img {
   height: clamp(315px, 46dvh, 425px);
   width: auto;
   filter: drop-shadow(0 22px 32px rgba(8, 56, 50, 0.17));
-  animation: standFloat 5s ease-in-out infinite;
 }
 
 @keyframes standFloat {
   0%, 100% {
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translateY(-7px);
+    transform: translate3d(0, -7px, 0);
   }
 }
 
@@ -3708,7 +3723,29 @@ body[data-rail-theme="dark"] .cookie-btn-accept:hover {
     touch-action: pan-y;
   }
 
-  /* 轻薄精致的固定顶栏（参考终末地移动端顶栏比例：Logo + BGM + 快捷下载 + 菜单） */
+  /* 手机/平板端移除开屏全页高斯模糊重绘，保留平滑缩放淡出以消除首屏显影掉帧 */
+  .page-loader {
+    filter: none;
+    will-change: opacity, transform;
+    transition: opacity 0.45s var(--ease), transform 0.48s var(--ease);
+  }
+  .page-loader.is-leaving {
+    filter: none;
+    transform: scale(1.04);
+  }
+  body.is-page-loading .stage-deck,
+  body.is-page-loading .ambient-canvas {
+    filter: none;
+    transform: none;
+  }
+  body.is-page-revealing .stage-deck,
+  body.is-page-revealing .ambient-canvas {
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+
+  /* 轻薄精致的固定顶栏（保持磨砂质感的同时降低移动 GPU 高斯核半径） */
   .top-hud {
     left: 0;
     right: 0;
@@ -3717,25 +3754,46 @@ body[data-rail-theme="dark"] .cookie-btn-accept:hover {
     min-height: calc(var(--mobile-hud-h) + env(safe-area-inset-top, 0px));
     justify-content: space-between;
     padding: calc(0.45rem + env(safe-area-inset-top, 0px)) var(--gutter) 0.45rem;
-    background: rgba(242, 250, 247, 0.9);
+    background: rgba(242, 250, 247, 0.93);
     border-bottom: 1px solid rgba(3, 131, 135, 0.08);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
     transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease);
   }
   body[data-rail-theme="dark"] .top-hud {
-    background: rgba(0, 62, 66, 0.9);
+    background: rgba(0, 62, 66, 0.93);
     border-bottom-color: rgba(255, 255, 255, 0.08);
   }
   body.is-mobile-menu-open .top-hud {
     background: rgba(247, 253, 251, 0.98);
     border-bottom-color: transparent;
-    -webkit-backdrop-filter: blur(22px);
-    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   body[data-rail-theme="dark"].is-mobile-menu-open .top-hud {
     background: rgba(2, 54, 58, 0.98);
     border-bottom-color: transparent;
+  }
+  /* 移动端精简大面积实时模糊，视觉效果一致而滑动帧率更稳 */
+  .cookie-banner {
+    background: rgba(255, 255, 255, 0.975);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  body[data-rail-theme="dark"] .cookie-banner {
+    background: rgba(4, 56, 60, 0.975);
+  }
+  .album-tabs,
+  .album-pager {
+    background: rgba(255, 255, 255, 0.93);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .dl-hero-card,
+  .dl-legacy-card,
+  .dl-trainer-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .mobile-brand {
     display: inline-flex;
@@ -3909,8 +3967,8 @@ body[data-rail-theme="dark"] .cookie-btn-accept:hover {
     padding: calc(var(--mobile-hud-h) + env(safe-area-inset-top, 0px) + 0.85rem) var(--gutter) 1.35rem;
     border-radius: 0 0 26px 26px;
     background: rgba(247, 253, 251, 0.98);
-    -webkit-backdrop-filter: blur(22px);
-    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     color: var(--ink);
     box-shadow: 0 22px 50px rgba(8, 44, 42, 0.18);
     transform: translate3d(0, -102%, 0);

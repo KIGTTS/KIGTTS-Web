@@ -1,4 +1,4 @@
-import { SUPPORTED_LANGS, TRANSLATIONS, WATERFALL_ICON_COLUMNS } from './i18n.js?v=28';
+import { SUPPORTED_LANGS, TRANSLATIONS, WATERFALL_ICON_COLUMNS } from './i18n.js?v=29';
 
 // 0. 开屏花型旋转加载进度（真实追踪首屏素材/字体/页面就绪并在完成后模糊淡出）
 const pageLoader = document.getElementById('page-loader');
@@ -135,6 +135,29 @@ let unlockTimer = 0;
 let scrollTicking = false;
 let lastStableWidth = window.innerWidth;
 let stableVh = Math.max(window.innerHeight, 560);
+let isMobileViewport = lastStableWidth <= 1024;
+let stageMetrics = [];
+let cachedMaxScroll = 0;
+let metricsRaf = 0;
+let heroInView = true;
+let mobileScrollPaused = false;
+let mobileScrollResumeTimer = 0;
+
+function measureStageMetrics() {
+  metricsRaf = 0;
+  if (!stages.length) return;
+  const scrollY = window.scrollY || 0;
+  stageMetrics = stages.map(stage => {
+    const r = stage.getBoundingClientRect();
+    return { top: r.top + scrollY, bottom: r.bottom + scrollY };
+  });
+  cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - stableVh);
+}
+
+function scheduleMeasureStageMetrics() {
+  if (metricsRaf) return;
+  metricsRaf = window.requestAnimationFrame(measureStageMetrics);
+}
 
 function updateStableViewport(force = false) {
   const w = window.innerWidth;
@@ -144,13 +167,15 @@ function updateStableViewport(force = false) {
     return false;
   }
   lastStableWidth = w;
+  isMobileViewport = w <= 1024;
   stableVh = Math.max(window.innerHeight, 560);
-  if (w <= 1024) {
+  if (isMobileViewport) {
     const lockedHeroH = Math.max(580, Math.min(window.innerHeight, 860));
     document.documentElement.style.setProperty('--mobile-hero-h', `${lockedHeroH}px`);
   } else {
     document.documentElement.style.removeProperty('--mobile-hero-h');
   }
+  scheduleMeasureStageMetrics();
   return true;
 }
 updateStableViewport(true);
@@ -220,22 +245,23 @@ function lockNavigationToStage(idx) {
   }, 900);
 }
 
-function syncActiveStageFromScroll() {
+function syncActiveStageFromScroll(scrollY = window.scrollY || 0) {
   scrollTicking = false;
   if (!stages.length) return;
+  if (stageMetrics.length !== stages.length) measureStageMetrics();
 
-  const probeY = stableVh * 0.44;
+  const probeY = scrollY + stableVh * 0.44;
   let foundIdx = 0;
   let bestDist = Infinity;
 
-  for (let i = 0; i < stages.length; i++) {
-    const rect = stages[i].getBoundingClientRect();
-    if (rect.top <= probeY && rect.bottom >= probeY) {
+  for (let i = 0; i < stageMetrics.length; i++) {
+    const m = stageMetrics[i];
+    if (m.top <= probeY && m.bottom >= probeY) {
       foundIdx = i;
       bestDist = 0;
       break;
     }
-    const dist = Math.min(Math.abs(rect.top - probeY), Math.abs(rect.bottom - probeY));
+    const dist = Math.min(Math.abs(m.top - probeY), Math.abs(m.bottom - probeY));
     if (dist < bestDist) {
       bestDist = dist;
       foundIdx = i;
@@ -254,18 +280,52 @@ function syncActiveStageFromScroll() {
   setActiveStageByIndex(foundIdx);
 }
 
+function pauseMascotDuringMobileScroll() {
+  if (!isMobileViewport || !heroInView) return;
+  if (!mobileScrollPaused) {
+    mobileScrollPaused = true;
+    syncMascotActiveState();
+  }
+  clearTimeout(mobileScrollResumeTimer);
+  mobileScrollResumeTimer = window.setTimeout(() => {
+    mobileScrollPaused = false;
+    syncMascotActiveState();
+  }, 140);
+}
+
 function onViewportScroll() {
+  if (isMobileViewport) {
+    pauseMascotDuringMobileScroll();
+    if (!scrollTicking) {
+      scrollTicking = true;
+      window.requestAnimationFrame(() => {
+        const y = window.scrollY || 0;
+        syncActiveStageFromScroll(y);
+        if (!reducedMotion.matches) {
+          smoothScrollY = y;
+          renderParallax(y);
+        }
+      });
+    }
+    return;
+  }
+
   if (!scrollTicking) {
     scrollTicking = true;
-    window.requestAnimationFrame(syncActiveStageFromScroll);
+    window.requestAnimationFrame(() => syncActiveStageFromScroll(window.scrollY || 0));
   }
   requestParallaxFrame();
-  scheduleMascotViewportSync();
+  if (heroInView) scheduleMascotViewportSync();
 }
 
 if (stages.length) {
+  stages[0].classList.add('is-in-view');
   setActiveStageByIndex(0);
   window.addEventListener('scroll', onViewportScroll, { passive: true });
+  window.addEventListener('load', () => {
+    measureStageMetrics();
+    if (!reducedMotion.matches) renderParallax(window.scrollY || 0);
+  }, { once: true });
   window.addEventListener('resize', () => {
     if (updateStableViewport(false)) {
       onViewportScroll();
@@ -291,20 +351,32 @@ if (stages.length) {
   }, { passive: true });
 
   if ('IntersectionObserver' in window) {
-    const revealObserver = new IntersectionObserver(
+    const viewObserver = new IntersectionObserver(
       entries => {
         for (const entry of entries) {
+          const target = entry.target;
+          target.classList.toggle('is-in-view', entry.isIntersecting);
           if (entry.isIntersecting) {
-            entry.target.classList.add('is-visited');
-            revealObserver.unobserve(entry.target);
+            target.classList.add('is-visited');
+          }
+          if (target === stages[0]) {
+            heroInView = entry.isIntersecting;
+            syncMascotActiveState();
+            if (!heroInView) {
+              postToMascot({ type: 'kigtts-home' });
+            } else if (!isMobileViewport) {
+              scheduleMascotViewportSync();
+            }
           }
         }
       },
-      { threshold: 0.16 }
+      { rootMargin: '32px 0px', threshold: 0 }
     );
-    for (const s of stages) revealObserver.observe(s);
+    for (const s of stages) viewObserver.observe(s);
   } else {
-    for (const s of stages) s.classList.add('is-visited');
+    for (const s of stages) {
+      s.classList.add('is-visited', 'is-in-view');
+    }
   }
 }
 
@@ -383,18 +455,26 @@ const stageWatermarks = stages.map(s => s.querySelector('.bg-watermark'));
 
 let smoothScrollY = window.scrollY || 0;
 let parallaxRaf = 0;
+let lastWarmOp = '';
+let lastJadeOp = '';
 
 function renderParallax(y) {
   const vh = stableVh;
   const flow = y / vh;
 
   if (ambWashWarm) {
-    const warm = Math.max(0, 1 - Math.abs(flow - 1.45) * 0.85) * 0.88;
-    ambWashWarm.style.opacity = warm.toFixed(3);
+    const warmStr = (Math.max(0, 1 - Math.abs(flow - 1.45) * 0.85) * 0.88).toFixed(3);
+    if (warmStr !== lastWarmOp) {
+      lastWarmOp = warmStr;
+      ambWashWarm.style.opacity = warmStr;
+    }
   }
   if (ambWashJade) {
-    const jade = Math.max(0, Math.sin(Math.min(flow, 3.0) * 0.95)) * 0.78;
-    ambWashJade.style.opacity = jade.toFixed(3);
+    const jadeStr = (Math.max(0, Math.sin(Math.min(flow, 3.0) * 0.95)) * 0.78).toFixed(3);
+    if (jadeStr !== lastJadeOp) {
+      lastJadeOp = jadeStr;
+      ambWashJade.style.opacity = jadeStr;
+    }
   }
 
   if (ambF1) {
@@ -413,22 +493,24 @@ function renderParallax(y) {
     ambF5.style.transform = `translate3d(${(-Math.cos(flow * 1.3) * 42).toFixed(1)}px, ${(-y * 0.215).toFixed(1)}px, 0) rotate(${(-y * 0.082).toFixed(2)}deg)`;
   }
 
-  const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
-  const dlDelta = y - maxScroll;
-  if (dlBloom1) {
-    dlBloom1.style.transform = `translate3d(0, ${(-dlDelta * 0.14).toFixed(1)}px, 0) rotate(${(y * 0.024).toFixed(2)}deg)`;
-  }
-  if (dlBloom2) {
-    dlBloom2.style.transform = `translate3d(0, ${(-dlDelta * 0.22).toFixed(1)}px, 0) rotate(${(-y * 0.046).toFixed(2)}deg)`;
+  const dlDelta = y - cachedMaxScroll;
+  if (cachedMaxScroll > 0 && y > cachedMaxScroll - vh * 1.5) {
+    if (dlBloom1) {
+      dlBloom1.style.transform = `translate3d(0, ${(-dlDelta * 0.14).toFixed(1)}px, 0) rotate(${(y * 0.024).toFixed(2)}deg)`;
+    }
+    if (dlBloom2) {
+      dlBloom2.style.transform = `translate3d(0, ${(-dlDelta * 0.22).toFixed(1)}px, 0) rotate(${(-y * 0.046).toFixed(2)}deg)`;
+    }
   }
 
-  for (let i = 0; i < stages.length; i++) {
+  for (let i = 0; i < stageMetrics.length; i++) {
     const wm = stageWatermarks[i];
     if (!wm) continue;
-    const rect = stages[i].getBoundingClientRect();
-    if (rect.bottom < -vh || rect.top > vh * 2) continue;
-    const shift = Math.max(-56, Math.min(56, -rect.top * 0.11));
-    wm.style.setProperty('--wm-y', `${shift.toFixed(1)}px`);
+    const relTop = stageMetrics[i].top - y;
+    const relBottom = stageMetrics[i].bottom - y;
+    if (relBottom < -vh || relTop > vh * 2) continue;
+    const shift = Math.max(-56, Math.min(56, -relTop * 0.11));
+    wm.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
   }
 }
 
@@ -473,11 +555,19 @@ function postToMascot(msg) {
   }
 }
 
+let lastMascotActiveSent = null;
+function syncMascotActiveState(force = false) {
+  if (!mascotFrame || !mascotFrame.classList.contains('ready')) return;
+  const active = heroInView && !mobileScrollPaused;
+  if (!force && active === lastMascotActiveSent) return;
+  lastMascotActiveSent = active;
+  postToMascot({ type: 'kigtts-active', active });
+}
+
 function syncMascotViewport() {
   vpSyncRaf = 0;
   if (!mascotFrame || !mascotFrame.classList.contains('ready')) return;
-  const heroRect = stages[0]?.getBoundingClientRect();
-  if (heroRect && heroRect.bottom < -80) {
+  if (!heroInView) {
     postToMascot({ type: 'kigtts-home' });
     return;
   }
@@ -519,7 +609,10 @@ function syncMascot() {
     if (mascotFrame !== frame) return;
     frame.classList.add('ready');
     fallbackPic.hidden = true;
-    syncMascotViewport();
+    if (!isMobileViewport) {
+      scheduleMascotViewportSync();
+    }
+    syncMascotActiveState(true);
   }, { once: true });
   mascotFrame = frame;
   fallbackPic.after(frame);
@@ -555,15 +648,20 @@ let hasOrientationSensor = false;
 let baseTiltY = null;
 let baseGravY = null;
 let gyroRaf = 0;
+let lastGyroSentAt = 0;
 let pendingGyroX = 0;
 let pendingGyroY = 0;
 
-function flushGyro() {
+function flushGyro(now) {
   gyroRaf = 0;
+  if (!heroInView || mobileScrollPaused) return;
+  if (now - lastGyroSentAt < 30) return;
+  lastGyroSentAt = now;
   postToMascot({ type: 'kigtts-gyro', x: pendingGyroX, y: pendingGyroY });
 }
 
 function queueGyro(nx, ny) {
+  if (!heroInView || mobileScrollPaused) return;
   pendingGyroX = Math.max(-1, Math.min(1, nx));
   pendingGyroY = Math.max(-1, Math.min(1, ny));
   if (!gyroRaf) {
@@ -573,8 +671,8 @@ function queueGyro(nx, ny) {
 
 function handleDeviceOrientation(e) {
   if (e.gamma == null || e.beta == null) return;
+  if (!heroInView || mobileScrollPaused) return;
   if (!mascotFrame || !mascotFrame.classList.contains('ready')) return;
-  if ((window.scrollY || 0) > window.innerHeight * 1.05) return;
   hasOrientationSensor = true;
 
   const angle = window.screen?.orientation?.angle ?? window.orientation ?? 0;
@@ -602,10 +700,10 @@ function handleDeviceOrientation(e) {
 
 function handleDeviceMotion(e) {
   if (hasOrientationSensor) return;
+  if (!heroInView || mobileScrollPaused) return;
   const ag = e.accelerationIncludingGravity;
   if (!ag || ag.x == null || ag.y == null) return;
   if (!mascotFrame || !mascotFrame.classList.contains('ready')) return;
-  if ((window.scrollY || 0) > window.innerHeight * 1.05) return;
 
   if (baseGravY === null) {
     baseGravY = ag.y;
@@ -1109,19 +1207,19 @@ function applyLanguage(code, persist = true) {
 
   for (const el of document.querySelectorAll('[data-i18n]')) {
     const key = el.dataset.i18n;
-    if (key && dict[key] != null) {
+    if (key && dict[key] != null && el.textContent !== dict[key]) {
       el.textContent = dict[key];
     }
   }
   for (const el of document.querySelectorAll('[data-i18n-aria]')) {
     const key = el.dataset.i18nAria;
-    if (key && dict[key] != null) {
+    if (key && dict[key] != null && el.getAttribute('aria-label') !== dict[key]) {
       el.setAttribute('aria-label', dict[key]);
     }
   }
   for (const el of document.querySelectorAll('[data-i18n-alt]')) {
     const key = el.dataset.i18nAlt;
-    if (key && dict[key] != null) {
+    if (key && dict[key] != null && el.getAttribute('alt') !== dict[key]) {
       el.setAttribute('alt', dict[key]);
     }
   }
@@ -1151,6 +1249,7 @@ function applyLanguage(code, persist = true) {
   if (mobileMenuBtn) {
     mobileMenuBtn.setAttribute('aria-label', mobileMenuOpen ? dict.menuCloseAria : dict.menuOpenAria);
   }
+  scheduleMeasureStageMetrics();
 
   if (persist && canStorePreferences()) {
     try {
@@ -1501,7 +1600,9 @@ if (bgmAudio) {
   });
 
   syncBgmUi();
-  if (bgmDesired && !document.hidden) {
-    startBgm(950);
-  }
+  onPageLoaderSettled(() => {
+    if (bgmDesired && !document.hidden && !bgmIsPlaying) {
+      startBgm(950);
+    }
+  });
 }

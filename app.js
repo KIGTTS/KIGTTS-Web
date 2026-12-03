@@ -1108,7 +1108,9 @@ for (const swatch of themeSwatches) {
     const palette = swatch.dataset.palette || 'teal';
     if (themeDemo) themeDemo.dataset.palette = palette;
     for (const s of themeSwatches) {
-      s.classList.toggle('is-active', s === swatch);
+      const active = s === swatch;
+      s.classList.toggle('is-active', active);
+      s.setAttribute('aria-pressed', String(active));
     }
   });
 }
@@ -1364,6 +1366,12 @@ function applyLanguage(code, persist = true) {
     const key = el.dataset.i18nAria;
     if (key && dict[key] != null && el.getAttribute('aria-label') !== dict[key]) {
       el.setAttribute('aria-label', dict[key]);
+    }
+  }
+  for (const el of document.querySelectorAll('[data-i18n-title]')) {
+    const key = el.dataset.i18nTitle;
+    if (key && dict[key] != null && el.getAttribute('title') !== dict[key]) {
+      el.setAttribute('title', dict[key]);
     }
   }
   for (const el of document.querySelectorAll('[data-i18n-alt]')) {

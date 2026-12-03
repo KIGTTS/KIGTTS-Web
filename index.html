@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..900&family=Noto+Sans+JP:wght@400..900&family=Noto+Sans+KR:wght@400..900&family=Noto+Sans+SC:wght@400..900&family=Noto+Sans+TC:wght@400..900&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..900&family=Noto+Sans+JP:wght@400..900&family=Noto+Sans+KR:wght@400..900&family=Noto+Sans+SC:wght@400..900&family=Noto+Sans+TC:wght@400..900&display=swap"></noscript>
-  <link rel="stylesheet" href="style.css?v=34">
-  <script type="module" src="app.js?v=34"></script>
+  <link rel="stylesheet" href="style.css?v=35">
+  <script type="module" src="app.js?v=35"></script>
   <noscript><style>.page-loader{display:none!important}body.is-page-loading .stage-deck,body.is-page-loading .ambient-canvas{filter:none!important;transform:none!important}</style></noscript>
 </head>
 <body class="is-page-loading" data-rail-theme="light">
@@ -866,20 +866,23 @@
 
                   <div class="theme-picker-row">
                     <span class="phrase-label" data-i18n="f8PaletteLabel">点选换色试试：</span>
-                    <div class="swatch-group">
-                      <button type="button" class="theme-swatch is-active" data-palette="teal" style="--sw:#038387">
-                        <i></i><span data-i18n="f8Sw1">青玉默认</span>
+                    <div class="swatch-group" role="group">
+                      <button type="button" class="theme-swatch is-active" data-palette="teal" style="--sw:#038387" aria-label="青玉默认" title="青玉默认" data-i18n-aria="f8Sw1" data-i18n-title="f8Sw1" aria-pressed="true">
+                        <svg class="sw-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.6 10 17l8.5-9.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                       </button>
-                      <button type="button" class="theme-swatch" data-palette="lilac" style="--sw:#7356a4">
-                        <i></i><span data-i18n="f8Sw2">星夜薰衣</span>
+                      <button type="button" class="theme-swatch" data-palette="lilac" style="--sw:#7356a4" aria-label="星夜薰衣" title="星夜薰衣" data-i18n-aria="f8Sw2" data-i18n-title="f8Sw2" aria-pressed="false">
+                        <svg class="sw-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.6 10 17l8.5-9.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                       </button>
-                      <button type="button" class="theme-swatch" data-palette="amber" style="--sw:#b8691e">
-                        <i></i><span data-i18n="f8Sw3">琥珀暖橘</span>
+                      <button type="button" class="theme-swatch" data-palette="amber" style="--sw:#b8691e" aria-label="琥珀暖橘" title="琥珀暖橘" data-i18n-aria="f8Sw3" data-i18n-title="f8Sw3" aria-pressed="false">
+                        <svg class="sw-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.6 10 17l8.5-9.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                       </button>
-                      <button type="button" class="theme-swatch" data-palette="berry" style="--sw:#b84a6c">
-                        <i></i><span data-i18n="f8Sw4">樱桃粉莓</span>
+                      <button type="button" class="theme-swatch" data-palette="berry" style="--sw:#b84a6c" aria-label="樱桃粉莓" title="樱桃粉莓" data-i18n-aria="f8Sw4" data-i18n-title="f8Sw4" aria-pressed="false">
+                        <svg class="sw-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.6 10 17l8.5-9.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                       </button>
-                      <button type="button" class="theme-dark-btn" id="theme-dark-btn" data-i18n="f8DarkToggle">深色外观</button>
+                      <button type="button" class="theme-dark-btn" id="theme-dark-btn" aria-label="深色外观" title="深色外观" data-i18n-aria="f8DarkToggle" data-i18n-title="f8DarkToggle" aria-pressed="false">
+                        <svg class="td-ic td-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.7.7 0 0 0-.9-.9A9.6 9.6 0 1 0 21.2 15.5a.7.7 0 0 0-.9-.9Z" fill="currentColor"/></svg>
+                        <svg class="td-ic td-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.5" y2="12"/><line x1="5.3" y1="5.3" x2="7.1" y2="7.1"/><line x1="16.9" y1="16.9" x2="18.7" y2="18.7"/><line x1="18.7" y1="5.3" x2="16.9" y2="7.1"/><line x1="7.1" y1="16.9" x2="5.3" y2="18.7"/></g></svg>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -890,7 +893,6 @@
                     <div class="theme-wall-preview">
                       <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-svg-src="assets/camera-mascot.txt?v=1" data-fallback-src="assets/mascot-static.webp" width="1536" height="1024" alt="" decoding="async">
                     </div>
-                    <span data-i18n="f8WallTag">自定义背景</span>
                   </figure>
                   <div class="mock-theme-phone">
                     <div class="mtp-wallpaper" aria-hidden="true">
@@ -909,7 +911,6 @@
                           <span class="mtp-mini-dot"><svg class="vp-ic"><use href="#i-search"/></svg></span>
                         </div>
                         <strong data-i18n="f8MockTitle">HELLO 一起合个影！</strong>
-                        <span data-i18n="f8MockSub">背景图与主题色已同步切换</span>
                         <div class="mtp-mini-bar mtp-mini-foot" aria-hidden="true">
                           <span class="mtp-mini-pill"><svg class="vp-ic"><use href="#i-trash"/></svg><svg class="vp-glyph vp-glyph-sm"><use href="#i-glyph-sm"/></svg></span>
                           <span class="mtp-mini-pill is-accent"><svg class="vp-ic"><use href="#i-play"/></svg><svg class="vp-glyph vp-glyph-sm"><use href="#i-glyph-sm"/></svg></span>

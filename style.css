@@ -997,8 +997,9 @@ body[data-rail-theme="dark"] .qr-hover-below .qr-hover-url {
 .album-tab:active,
 .m-lang-btn:active,
 .phrase-btn:active,
-.theme-swatch:active {
-  transform: scale(0.96);
+.theme-swatch:active,
+.theme-dark-btn:active {
+  transform: scale(0.94);
 }
 
 /* ==========================================================================
@@ -3119,63 +3120,114 @@ html[lang="en"] .vp-card {
   height: 15px;
 }
 
-/* 08: 多彩主题错落拼贴（后层娃照相框 + 前层自动换色对白卡） */
+/* 08: 多彩主题错落拼贴（后层壁纸卡 + 前层自动换色手机界面） */
 .theme-picker-row {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.6rem;
   margin-top: 0.25rem;
 }
 
 .swatch-group {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.68rem;
+  padding: 4px 2px;
 }
 
 .theme-swatch {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.82rem;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
   border: 0;
-  border-radius: 17px;
-  background: rgba(255, 255, 255, 0.82);
-  color: var(--ink);
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 0.2s, transform 0.22s var(--spring);
-}
-
-.theme-swatch i {
-  width: 14px;
-  height: 14px;
   border-radius: 50%;
   background: var(--sw);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.92), 0 6px 14px -8px rgba(10, 44, 42, 0.28);
+  transition: transform 0.24s var(--spring), box-shadow 0.24s var(--ease);
+}
+
+.theme-swatch:hover {
+  transform: scale(1.08);
+}
+
+.theme-swatch .sw-check {
+  width: 17px;
+  height: 17px;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.2s var(--ease), transform 0.24s var(--spring);
 }
 
 .theme-swatch.is-active {
-  background: var(--ink);
-  color: #f6fffd;
-  transform: scale(1.03);
+  transform: scale(1.08);
+  box-shadow: inset 0 0 0 3px #ffffff, 0 0 0 2.5px var(--sw), 0 10px 20px -10px rgba(10, 44, 42, 0.34);
+}
+
+.theme-swatch.is-active .sw-check {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .theme-dark-btn {
-  padding: 0.4rem 0.85rem;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
   border: 0;
-  border-radius: 17px;
-  background: rgba(255, 255, 255, 0.68);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
   color: var(--ink);
-  font-size: 0.8rem;
-  font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.22s, color 0.22s;
+  box-shadow: 0 6px 14px -8px rgba(10, 44, 42, 0.24), inset 0 0 0 1.5px rgba(18, 51, 48, 0.1);
+  transition: background-color 0.24s var(--ease), color 0.24s var(--ease), transform 0.24s var(--spring), box-shadow 0.24s var(--ease);
+}
+
+.theme-dark-btn:hover {
+  transform: scale(1.08);
+}
+
+.theme-dark-btn .td-ic {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  transition: opacity 0.22s var(--ease), transform 0.28s var(--spring);
+}
+
+.theme-dark-btn .td-sun {
+  opacity: 0;
+  transform: scale(0.55) rotate(-40deg);
+}
+
+.theme-dark-btn .td-moon {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
 }
 
 .theme-dark-btn.is-active {
   background: #132c2e;
   color: var(--citron);
+  transform: scale(1.08);
+  box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, 0.9), 0 0 0 2.5px #132c2e, 0 10px 20px -10px rgba(10, 44, 42, 0.36);
+}
+
+.theme-dark-btn.is-active .td-moon {
+  opacity: 0;
+  transform: scale(0.55) rotate(40deg);
+}
+
+.theme-dark-btn.is-active .td-sun {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
 }
 
 .collage-theme {
@@ -3250,8 +3302,8 @@ html[lang="en"] .vp-card {
   position: relative;
   z-index: 1;
   width: 168px;
-  height: 224px;
-  padding: 0.55rem 0.55rem 1.85rem;
+  height: 220px;
+  padding: 0.55rem;
   border-radius: 26px;
   background: var(--t-wall);
   overflow: hidden;
@@ -3263,28 +3315,19 @@ html[lang="en"] .vp-card {
 .theme-wall-preview {
   position: relative;
   width: 100%;
-  height: 178px;
-  border-radius: 18px;
+  height: 100%;
+  border-radius: 19px;
   overflow: hidden;
   background: linear-gradient(155deg, #d7f1ea 0%, #98d4c6 100%);
 }
 
 .theme-wall-preview img {
   position: absolute;
-  left: -34%;
-  bottom: 0;
-  width: 175%;
+  left: -38%;
+  bottom: -2%;
+  width: 186%;
   max-width: none;
   height: auto;
-}
-
-.theme-wall-card span {
-  display: block;
-  margin-top: 0.34rem;
-  text-align: center;
-  font-size: 0.72rem;
-  font-weight: 750;
-  color: var(--ink-soft);
 }
 
 .mock-theme-phone {
@@ -3381,20 +3424,13 @@ html[lang="en"] .vp-card {
 }
 
 .mtp-board strong {
-  margin-top: auto;
-  font-size: 7.9cqw;
+  margin-block: auto;
+  padding-inline: 0.4cqw;
+  font-size: 7.8cqw;
   font-weight: 860;
-  line-height: 1.28;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.mtp-board > span {
-  margin-bottom: auto;
-  font-size: 5.5cqw;
   line-height: 1.32;
   text-align: center;
-  opacity: 0.9;
+  text-wrap: balance;
 }
 
 .mtp-mini-bar {
@@ -5885,18 +5921,14 @@ body[data-rail-theme="dark"] .cookie-btn-accept:hover {
   }
   .theme-wall-card {
     width: 108px;
-    height: 148px;
-    padding: 0.38rem 0.38rem 1.35rem;
+    height: 146px;
+    padding: 0.38rem;
     border-radius: 18px;
     transform: translate(-58px, 8px) rotate(-6.5deg);
   }
   .theme-wall-preview {
-    height: 112px;
-    border-radius: 12px;
-  }
-  .theme-wall-card span {
-    margin-top: 0.22rem;
-    font-size: 0.62rem;
+    height: 100%;
+    border-radius: 13px;
   }
   .mock-theme-phone {
     width: 122px;
@@ -5933,35 +5965,32 @@ body[data-rail-theme="dark"] .cookie-btn-accept:hover {
     margin-inline: auto;
     flex-direction: row;
     align-items: center;
-    gap: 0.36rem;
-    margin-top: 0.2rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .theme-picker-row::-webkit-scrollbar {
-    display: none;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-top: 0.22rem;
+    overflow: visible;
   }
   .phrase-label {
     flex: none;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
   }
   .swatch-group {
     flex-wrap: nowrap;
-    gap: 0.3rem;
+    gap: 0.52rem;
+    padding: 4px 2px;
   }
   .theme-swatch,
   .theme-dark-btn {
-    flex: none;
-    white-space: nowrap;
-    padding: 0.28rem 0.56rem;
-    border-radius: 13px;
-    font-size: 0.72rem;
-    gap: 0.28rem;
+    width: 34px;
+    height: 34px;
   }
-  .theme-swatch i {
-    width: 11px;
-    height: 11px;
+  .theme-swatch .sw-check {
+    width: 15px;
+    height: 15px;
+  }
+  .theme-dark-btn .td-ic {
+    width: 16px;
+    height: 16px;
   }
   .album-pager {
     padding: 0.22rem 0.3rem;

@@ -9,10 +9,10 @@
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..900&family=Noto+Sans+JP:wght@400..900&family=Noto+Sans+KR:wght@400..900&family=Noto+Sans+SC:wght@400..900&family=Noto+Sans+TC:wght@400..900&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..900&family=Noto+Sans+JP:wght@400..900&family=Noto+Sans+KR:wght@400..900&family=Noto+Sans+SC:wght@400..900&family=Noto+Sans+TC:wght@400..900&display=swap"></noscript>
-  <link rel="stylesheet" href="style.css?v=36">
-  <script type="module" src="app.js?v=36"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..900&family=Noto+Sans+SC:wght@400..900&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..900&family=Noto+Sans+SC:wght@400..900&display=swap"></noscript>
+  <link rel="stylesheet" href="style.css?v=37">
+  <script type="module" src="app.js?v=37"></script>
   <noscript><style>.page-loader{display:none!important}body.is-page-loading .stage-deck,body.is-page-loading .ambient-canvas{filter:none!important;transform:none!important}</style></noscript>
 </head>
 <body class="is-page-loading" data-rail-theme="light">
@@ -146,8 +146,8 @@
   <!-- 右上角轻量悬浮 HUD 顶栏 & 移动端导航 -->
   <header class="top-hud">
     <a class="mobile-brand" href="#home" aria-label="KIGTTS 首页" data-i18n-aria="homeAria">
-      <img class="brand-dark" src="assets/wordmark.svg" alt="KIGTTS" width="128" height="23">
-      <img class="brand-light" src="assets/logo-white.svg" alt="KIGTTS" width="128" height="23">
+      <img class="brand-dark" src="assets/wordmark.svg" alt="KIGTTS" width="128" height="23" decoding="async">
+      <img class="brand-light" src="assets/logo-white.svg" alt="KIGTTS" width="128" height="23" loading="lazy" decoding="async">
     </a>
 
     <div class="hud-pills">
@@ -180,7 +180,7 @@
       <div class="qr-hover-wrap qr-hover-below">
         <a class="btn btn-hud" href="#download" data-i18n="hudDownload">下载 KIGTTS</a>
         <div class="qr-hover-card" role="tooltip">
-          <img src="assets/site-qr.svg" width="128" height="128" alt="KIGTTS 官网二维码" data-i18n-alt="siteQrAlt">
+          <img src="assets/site-qr.svg" width="128" height="128" alt="KIGTTS 官网二维码" data-i18n-alt="siteQrAlt" loading="lazy" decoding="async">
           <span class="qr-hover-cap" data-i18n="siteQrCap">手机扫码打开官网</span>
           <span class="qr-hover-url">kigtts.lhtstudio.com</span>
         </div>
@@ -257,7 +257,7 @@
       <div class="stage-inner home-layout">
         <div class="home-copy">
           <div class="brand-lockup">
-            <img class="hero-wordmark" src="assets/wordmark.svg" alt="KIGTTS" width="312" height="56">
+            <img class="hero-wordmark" src="assets/wordmark.svg" alt="KIGTTS" width="312" height="56" fetchpriority="high" decoding="async">
             <span class="kicker-tag">
               <span class="mini-flower" aria-hidden="true"></span><span data-i18n="heroKicker">为 Kigurumi 设计</span>
             </span>
@@ -285,7 +285,7 @@
                 <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="heroCtaPrimary">下载 KIGTTS</span>
               </a>
               <div class="qr-hover-card" role="tooltip">
-                <img src="assets/site-qr.svg" width="128" height="128" alt="KIGTTS 官网二维码" data-i18n-alt="siteQrAlt">
+                <img src="assets/site-qr.svg" width="128" height="128" alt="KIGTTS 官网二维码" data-i18n-alt="siteQrAlt" loading="lazy" decoding="async">
                 <span class="qr-hover-cap" data-i18n="siteQrCap">手机扫码打开官网</span>
                 <span class="qr-hover-url">kigtts.lhtstudio.com</span>
               </div>
@@ -307,7 +307,7 @@
 
           <div class="mascot-clip">
             <picture>
-              <img class="mascot-art" src="assets/mascot-static.webp" data-interactive-src="assets/mascot-interactive.html?v=5" width="1536" height="1024" alt="KIGTTS 兔耳少女动态立绘" data-i18n-alt="mascotAlt" fetchpriority="high" decoding="async">
+              <img class="mascot-art" src="assets/mascot-static.webp?v=2" data-interactive-src="assets/mascot-interactive.html?v=6" width="1152" height="768" alt="KIGTTS 兔耳少女动态立绘" data-i18n-alt="mascotAlt" fetchpriority="high" decoding="async">
             </picture>
           </div>
         </div>
@@ -530,7 +530,7 @@
                       <div class="cam-viewfinder" role="img" aria-label="兔耳少女在相机取景框中的矢量画面与表情特效" data-i18n-aria="camAlt">
                         <div class="cam-bg-arch" aria-hidden="true"></div>
                         <div class="cam-scene-wrap">
-                          <img class="cam-mascot-svg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-svg-src="assets/camera-mascot.txt?v=1" data-fallback-src="assets/mascot-static.webp" width="1536" height="1024" alt="" decoding="async">
+                          <img class="cam-mascot-svg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-svg-src="assets/camera-mascot.txt?v=2" data-fallback-src="assets/mascot-static.webp?v=2" width="768" height="512" alt="" decoding="async">
                           <svg class="cam-fx-svg" viewBox="0 0 1536 1024" aria-hidden="true">
                             <!-- 嘻嘻：经典咧嘴大笑白牙（带无痕肤色底层覆盖原开口） -->
                             <g class="cam-fx-layer fx-xixi" transform="translate(1010 494) rotate(-10.34)">
@@ -704,12 +704,12 @@
                         <path d="M-6,154 Q118,118 256,144 T496,134 L496,190 L-6,190 Z" fill="#49988d"/>
                         <path d="M36,44 L41,56 L53,61 L41,66 L36,78 L31,66 L19,61 L31,56 Z" fill="#fbf5cb"/>
                       </svg>
-                      <img class="profile-banner-mascot" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-svg-src="assets/camera-mascot.txt?v=1" data-fallback-src="assets/mascot-static.webp" width="1536" height="1024" alt="" decoding="async">
+                      <img class="profile-banner-mascot" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-svg-src="assets/camera-mascot.txt?v=2" data-fallback-src="assets/mascot-static.webp?v=2" width="768" height="512" alt="" decoding="async">
                     </div>
 
                     <div class="profile-body">
                       <div class="profile-avatar">
-                        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-svg-src="assets/profile-avatar.txt?v=1" width="1536" height="1536" alt="" decoding="async">
+                        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-svg-src="assets/profile-avatar.txt?v=2" width="384" height="384" alt="" decoding="async">
                       </div>
                       <div class="profile-meta">
                         <strong class="profile-name" data-i18n="f5CardName">林祈语</strong>
@@ -891,12 +891,12 @@
                   <span class="art-aura aura-theme" aria-hidden="true"></span>
                   <figure class="theme-wall-card" aria-hidden="true">
                     <div class="theme-wall-preview">
-                      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-svg-src="assets/camera-mascot.txt?v=1" data-fallback-src="assets/mascot-static.webp" width="1536" height="1024" alt="" decoding="async">
+                      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-svg-src="assets/camera-mascot.txt?v=2" data-fallback-src="assets/mascot-static.webp?v=2" width="768" height="512" alt="" decoding="async">
                     </div>
                   </figure>
                   <div class="mock-theme-phone">
                     <div class="mtp-wallpaper" aria-hidden="true">
-                      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-svg-src="assets/camera-mascot.txt?v=1" data-fallback-src="assets/mascot-static.webp" width="1536" height="1024" alt="" decoding="async">
+                      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-svg-src="assets/camera-mascot.txt?v=2" data-fallback-src="assets/mascot-static.webp?v=2" width="768" height="512" alt="" decoding="async">
                     </div>
                     <div class="mtp-tint" aria-hidden="true"></div>
                     <div class="mtp-body">
@@ -999,7 +999,7 @@
             <article class="dl-hero-card">
               <div class="dl-hero-copy">
                 <span class="dl-pill dl-pill-primary" data-i18n="dlNewPill">Android</span>
-                <h3 class="dl-brand-heading"><img class="dl-brand-logo" src="assets/logo-white-clean.svg" width="212" height="38" alt="KIGTTS" decoding="async"></h3>
+                <h3 class="dl-brand-heading"><img class="dl-brand-logo" src="assets/logo-white-clean.svg" width="212" height="38" alt="KIGTTS" loading="lazy" decoding="async"></h3>
                 <p data-i18n="dlNewDesc">下载链接在下面。有问题或者建议，可以在群里反馈。</p>
                 <div class="dl-btn-row" id="dl-primary-row">
                   <a class="btn btn-lime" id="dl-btn-modelscope" href="https://modelscope.cn/datasets/LHTSTUDIO/KIGTTS-Official-Plugins/resolve/master/android/KIGTTS.apk?view=false" target="_blank" rel="noopener">
@@ -1021,9 +1021,9 @@
 
               <div class="dl-qr-box" id="dl-qr-box" data-qr-mode="site">
                 <div class="dl-qr-stage">
-                  <img class="dl-qr-img is-visible" data-qr-img="site" src="assets/site-qr.svg" width="136" height="136" alt="KIGTTS 官网二维码" data-i18n-alt="siteQrAlt">
-                  <img class="dl-qr-img" data-qr-img="group1" src="assets/qq-group-1-qr.svg" width="136" height="136" alt="扫码加入 KIGTTS GROUP 1" data-i18n-alt="dlQrAlt1">
-                  <img class="dl-qr-img" data-qr-img="group2" src="assets/qq-group-qr.svg" width="136" height="136" alt="扫码加入 KIGTTS GROUP 2" data-i18n-alt="dlQrAlt2">
+                  <img class="dl-qr-img is-visible" data-qr-img="site" src="assets/site-qr.svg" width="136" height="136" alt="KIGTTS 官网二维码" data-i18n-alt="siteQrAlt" loading="lazy" decoding="async">
+                  <img class="dl-qr-img" data-qr-img="group1" src="assets/qq-group-1-qr.svg" width="136" height="136" alt="扫码加入 KIGTTS GROUP 1" data-i18n-alt="dlQrAlt1" loading="lazy" decoding="async">
+                  <img class="dl-qr-img" data-qr-img="group2" src="assets/qq-group-qr.svg" width="136" height="136" alt="扫码加入 KIGTTS GROUP 2" data-i18n-alt="dlQrAlt2" loading="lazy" decoding="async">
                 </div>
                 <strong class="dl-qr-title" id="dl-qr-title" data-i18n="dlQrTitleSite">手机扫码打开官网</strong>
                 <span class="dl-qr-sub" id="dl-qr-sub">kigtts.lhtstudio.com</span>

@@ -101,21 +101,20 @@ html.is-loading {
   place-items: center;
   background: radial-gradient(circle at 50% 44%, #f8fffd 0%, #ebf9f4 56%, #ddf2ea 100%);
   opacity: 1;
-  filter: blur(0px);
   transform: scale(1);
-  will-change: opacity, filter, transform;
-  transition: opacity 0.68s var(--ease), filter 0.72s var(--ease), transform 0.72s var(--ease);
+  will-change: opacity, transform;
+  transition: opacity 0.46s var(--ease), transform 0.48s var(--ease);
 }
 
 .page-loader.is-leaving {
   opacity: 0;
-  filter: blur(22px);
-  transform: scale(1.07);
+  transform: scale(1.05);
   pointer-events: none;
 }
 
 .page-loader[hidden] {
   display: none;
+  will-change: auto;
 }
 
 .loader-core {
@@ -207,18 +206,16 @@ html.is-loading {
   transform: scaleX(0);
 }
 
-/* 页面正文随加载遮罩同步由柔焦清晰显影 */
+/* 页面正文随加载遮罩同步微缩放显影（纯 GPU transform 合成，避免对整棵多屏 DOM 做昂贵的高斯模糊重绘） */
 body.is-page-loading .stage-deck,
 body.is-page-loading .ambient-canvas {
-  filter: blur(10px);
-  transform: scale(1.015);
+  transform: scale(1.012);
 }
 
 body.is-page-revealing .stage-deck,
 body.is-page-revealing .ambient-canvas {
-  filter: blur(0px);
   transform: scale(1);
-  transition: filter 0.72s var(--ease), transform 0.72s var(--ease);
+  transition: transform 0.48s var(--ease);
 }
 
 @keyframes loaderSpin {
@@ -687,11 +684,11 @@ body[data-rail-theme="dark"] .lang-picker.is-open .lang-trigger {
   visibility: hidden;
   pointer-events: none;
   transform: translateY(-10px) scale(0.92);
-  will-change: transform, opacity;
   transition: opacity 0.18s var(--ease), transform 0.22s var(--ease), visibility 0s linear 0.22s;
 }
 
 .lang-picker.is-open .lang-menu {
+  will-change: transform, opacity;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -1707,9 +1704,12 @@ html[lang="ko"] .display-h2 {
 .album-track {
   display: flex;
   width: 100%;
-  will-change: transform;
   transform: translate3d(calc(var(--album-idx, 0) * -100%), 0, 0);
   transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-dialogue.is-in-view .album-track {
+  will-change: transform;
 }
 
 .album-spread {
@@ -3742,6 +3742,9 @@ html[lang="en"] .vp-card {
   display: flex;
   flex-direction: column;
   gap: 0.95rem;
+}
+
+.stage-plugins.is-in-view .wf-col {
   will-change: transform;
 }
 
@@ -3845,8 +3848,11 @@ html[lang="en"] .vp-card {
   z-index: 2;
   display: grid;
   place-items: center;
-  will-change: transform;
   animation: standFloat 5s ease-in-out infinite;
+}
+
+.stage-plugins.is-in-view .market-mascot-center {
+  will-change: transform;
 }
 
 .market-mascot-center img {
@@ -3886,7 +3892,6 @@ html[lang="en"] .vp-card {
   width: min(58vw, 780px);
   height: min(58vw, 780px);
   fill: rgba(34, 138, 134, 0.34);
-  will-change: transform;
   transform: translate3d(0, 0, 0);
 }
 
@@ -3897,8 +3902,12 @@ html[lang="en"] .vp-card {
   width: 150px;
   height: 150px;
   fill: rgba(132, 211, 198, 0.14);
-  will-change: transform;
   transform: translate3d(0, 0, 0);
+}
+
+.stage-download.is-in-view .dl-bloom-giant,
+.stage-download.is-in-view .dl-bloom-accent {
+  will-change: transform;
 }
 
 .download-stage-inner {
@@ -4971,10 +4980,10 @@ body[data-rail-theme="dark"] .cookie-btn-accept:hover {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    will-change: transform, opacity;
     transition: transform 0.34s var(--ease), opacity 0.22s var(--ease), visibility 0s linear 0.34s;
   }
   .mobile-top-drawer.is-open {
+    will-change: transform, opacity;
     transform: translate3d(0, 0, 0);
     opacity: 1;
     visibility: visible;

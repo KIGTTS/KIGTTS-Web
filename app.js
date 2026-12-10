@@ -19,10 +19,10 @@ if (pageLoader) {
   document.documentElement.classList.add('is-loading');
   const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const startTime = performance.now();
-  const minDurationMs = prefersReducedMotion ? 160 : 680;
-  const maxWaitMs = 2800;
+  const minDurationMs = prefersReducedMotion ? 120 : 420;
+  const maxWaitMs = 1350;
 
-  let targetProgress = 18;
+  let targetProgress = 24;
   let displayProgress = 0;
   let loadedReady = document.readyState === 'complete';
   let leavingStarted = false;
@@ -31,33 +31,42 @@ if (pageLoader) {
     if (val > targetProgress) targetProgress = Math.min(100, val);
   };
 
-  // 追踪首屏关键 SVG / 立绘 iframe 就绪度
+  // 仅追踪首屏可见核心素材（字标 + 看板娘静态图 + 字体短超时），不再被非首屏或远端字体全量阻塞
   const heroWordmarkImg = document.querySelector('.hero-wordmark');
-  const mascotFrameEl = document.getElementById('mascot-frame');
-  if (heroWordmarkImg) {
-    if (heroWordmarkImg.complete) {
-      bumpTarget(42);
-    } else {
-      heroWordmarkImg.addEventListener('load', () => bumpTarget(42), { once: true });
-      heroWordmarkImg.addEventListener('error', () => bumpTarget(42), { once: true });
+  const heroMascotImg = document.querySelector('.home-mascot-stage .mascot-art');
+  const waitImg = (img, milestone) => new Promise(resolve => {
+    if (!img || img.complete) {
+      bumpTarget(milestone);
+      resolve();
+      return;
     }
-  }
-  if (mascotFrameEl) {
-    mascotFrameEl.addEventListener('load', () => bumpTarget(76), { once: true });
-  }
-  if (document.fonts?.ready) {
-    Promise.race([
-      document.fonts.ready,
-      new Promise(resolve => window.setTimeout(resolve, 1400))
-    ]).then(() => bumpTarget(88));
-  } else {
-    bumpTarget(88);
-  }
+    const done = () => { bumpTarget(milestone); resolve(); };
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+  });
 
   const markFullyLoaded = () => {
+    if (loadedReady) return;
     loadedReady = true;
     bumpTarget(100);
   };
+
+  const heroReadyPromises = [
+    waitImg(heroWordmarkImg, 48),
+    waitImg(heroMascotImg, 78)
+  ];
+  if (document.fonts?.ready) {
+    heroReadyPromises.push(
+      Promise.race([
+        document.fonts.ready,
+        new Promise(resolve => window.setTimeout(resolve, 480))
+      ]).then(() => bumpTarget(90))
+    );
+  } else {
+    bumpTarget(90);
+  }
+
+  Promise.all(heroReadyPromises).then(markFullyLoaded);
   if (loadedReady) {
     bumpTarget(100);
   } else {
@@ -84,8 +93,8 @@ if (pageLoader) {
         while (pageLoaderCallbacks.length) {
           pageLoaderCallbacks.shift()?.();
         }
-      }, prefersReducedMotion ? 160 : 740);
-    }, prefersReducedMotion ? 40 : 140);
+      }, prefersReducedMotion ? 140 : 480);
+    }, prefersReducedMotion ? 30 : 80);
   };
 
   const tickLoader = now => {
@@ -296,6 +305,9 @@ function pauseMascotDuringMobileScroll() {
 }
 
 function onViewportScroll() {
+  if (!vectorHydrated && (window.scrollY || 0) > 120) {
+    hydrateDeferredVectors();
+  }
   if (isMobileViewport) {
     pauseMascotDuringMobileScroll();
     if (!scrollTicking) {
@@ -379,7 +391,7 @@ if (stages.length) {
           }
         }
       },
-      { rootMargin: '32px 0px', threshold: 0 }
+      { rootMargin: '-12px 0px', threshold: 0 }
     );
     for (const s of stages) viewObserver.observe(s);
   } else {
@@ -397,6 +409,7 @@ document.addEventListener('click', e => {
   if (!hash || hash === '#' || hash === '#main') return;
   const idx = stages.findIndex(s => `#${s.id}` === hash);
   if (idx !== -1) {
+    if (idx === 1) hydrateDeferredVectors();
     lockNavigationToStage(idx);
   }
 });
@@ -629,7 +642,7 @@ function syncMascot() {
 }
 
 reducedMotion.addEventListener('change', syncMascot);
-syncMascot();
+onPageLoaderSettled(syncMascot);
 
 // 桌面端全屏鼠标跟随（首屏立绘 + 第 02/03 屏预览图分层视差，离屏自动零开销）
 window.addEventListener('pointermove', e => {
@@ -844,7 +857,7 @@ function setPreviewParallaxTarget(nx, ny) {
   }
 }
 
-// Slide 03/05/08 共享纯矢量素材加载器（以 .txt 载入再转 image/svg+xml Blob，彻底规避热铁盒大体积 .svg 502）
+// Slide 03/05/08 共享纯矢量素材按需加载器（接近第 02 屏时以 .txt 载入再转 image/svg+xml Blob，既规避热铁盒大体积 .svg 502，也不阻塞首屏加载与解码显存）
 const deferredVectorImgs = Array.from(document.querySelectorAll('img[data-svg-src]'));
 let vectorHydrated = false;
 function hydrateDeferredVectors() {
@@ -878,7 +891,10 @@ function hydrateDeferredVectors() {
       });
   }
 }
-onPageLoaderSettled(hydrateDeferredVectors);
+// 首屏零阻塞：用户向下轻滑（>120px）、点击第 02 屏导航或切换图册页时立即静默预载，到达第 02 屏前即完成无损矢量解码
+if ((window.scrollY || 0) > 120 || window.location.hash === '#dialogue') {
+  onPageLoaderSettled(hydrateDeferredVectors);
+}
 
 // Slide 03: 纯矢量特效相机实时切换表情特效（原图 / 嘻嘻 / 不嘻嘻 / 智慧 / 圆框眼镜）+ 快门试拍闪光
 let camFlashTimer = 0;
@@ -914,6 +930,7 @@ const totalSlides = albumSpreads.length;
 function goToSlide(rawIdx, focusTab = false) {
   if (!albumTrack || !totalSlides) return;
   const destIdx = ((rawIdx % totalSlides) + totalSlides) % totalSlides;
+  if (destIdx > 0) hydrateDeferredVectors();
   currentSlideIdx = destIdx;
   albumTrack.style.setProperty('--album-idx', String(destIdx));
   if (albumViewport) albumViewport.scrollLeft = 0;
@@ -1344,40 +1361,63 @@ if (canStorePreferences()) {
   }
 }
 
+const LOCALE_FONT_URLS = {
+  'zh-TW': 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..900&display=swap',
+  ja: 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..900&display=swap',
+  ko: 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..900&display=swap'
+};
+const loadedLocaleFonts = new Set(['zh-CN', 'en']);
+function ensureLocaleFont(code) {
+  if (loadedLocaleFonts.has(code)) return;
+  const href = LOCALE_FONT_URLS[code];
+  if (!href) return;
+  loadedLocaleFonts.add(code);
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = href;
+  document.head.appendChild(link);
+}
+
+let initialLangHydrated = false;
 function applyLanguage(code, persist = true) {
   const normalized = TRANSLATIONS[code] ? code : normalizeLang(code);
   const dict = TRANSLATIONS[normalized];
   const langMeta = SUPPORTED_LANGS.find(l => l.code === normalized) || SUPPORTED_LANGS[0];
+  const isInitialZhDefault = !initialLangHydrated && normalized === 'zh-CN';
+  initialLangHydrated = true;
   activeLang = normalized;
   activeSpeechLocale = langMeta.speech;
+  ensureLocaleFont(normalized);
 
-  document.documentElement.lang = normalized;
-  document.title = dict.metaTitle;
-  if (metaDescEl) metaDescEl.setAttribute('content', dict.metaDesc);
-  if (langCurrentLabel) langCurrentLabel.textContent = langMeta.label;
+  if (!isInitialZhDefault) {
+    document.documentElement.lang = normalized;
+    document.title = dict.metaTitle;
+    if (metaDescEl) metaDescEl.setAttribute('content', dict.metaDesc);
+    if (langCurrentLabel) langCurrentLabel.textContent = langMeta.label;
 
-  for (const el of document.querySelectorAll('[data-i18n]')) {
-    const key = el.dataset.i18n;
-    if (key && dict[key] != null && el.textContent !== dict[key]) {
-      el.textContent = dict[key];
+    for (const el of document.querySelectorAll('[data-i18n]')) {
+      const key = el.dataset.i18n;
+      if (key && dict[key] != null && el.textContent !== dict[key]) {
+        el.textContent = dict[key];
+      }
     }
-  }
-  for (const el of document.querySelectorAll('[data-i18n-aria]')) {
-    const key = el.dataset.i18nAria;
-    if (key && dict[key] != null && el.getAttribute('aria-label') !== dict[key]) {
-      el.setAttribute('aria-label', dict[key]);
+    for (const el of document.querySelectorAll('[data-i18n-aria]')) {
+      const key = el.dataset.i18nAria;
+      if (key && dict[key] != null && el.getAttribute('aria-label') !== dict[key]) {
+        el.setAttribute('aria-label', dict[key]);
+      }
     }
-  }
-  for (const el of document.querySelectorAll('[data-i18n-title]')) {
-    const key = el.dataset.i18nTitle;
-    if (key && dict[key] != null && el.getAttribute('title') !== dict[key]) {
-      el.setAttribute('title', dict[key]);
+    for (const el of document.querySelectorAll('[data-i18n-title]')) {
+      const key = el.dataset.i18nTitle;
+      if (key && dict[key] != null && el.getAttribute('title') !== dict[key]) {
+        el.setAttribute('title', dict[key]);
+      }
     }
-  }
-  for (const el of document.querySelectorAll('[data-i18n-alt]')) {
-    const key = el.dataset.i18nAlt;
-    if (key && dict[key] != null && el.getAttribute('alt') !== dict[key]) {
-      el.setAttribute('alt', dict[key]);
+    for (const el of document.querySelectorAll('[data-i18n-alt]')) {
+      const key = el.dataset.i18nAlt;
+      if (key && dict[key] != null && el.getAttribute('alt') !== dict[key]) {
+        el.setAttribute('alt', dict[key]);
+      }
     }
   }
 
@@ -1406,7 +1446,9 @@ function applyLanguage(code, persist = true) {
   if (mobileMenuBtn) {
     mobileMenuBtn.setAttribute('aria-label', mobileMenuOpen ? dict.menuCloseAria : dict.menuOpenAria);
   }
-  scheduleMeasureStageMetrics();
+  if (!isInitialZhDefault) {
+    scheduleMeasureStageMetrics();
+  }
 
   if (persist && canStorePreferences()) {
     try {

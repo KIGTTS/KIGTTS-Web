@@ -11,8 +11,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..900&family=Noto+Sans+SC:wght@400..900&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..900&family=Noto+Sans+SC:wght@400..900&display=swap"></noscript>
-  <link rel="stylesheet" href="style.css?v=37">
-  <script type="module" src="app.js?v=37"></script>
+  <link rel="stylesheet" href="style.css?v=38">
+  <script>
+    (function () {
+      var ua = navigator.userAgent || '';
+      var isIos =
+        /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+      var isAndroid = /Android/i.test(ua);
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('platform') || ''; } catch (e) {}
+      var p = q === 'ios' || q === 'android' || q === 'pc' ? q : isIos ? 'ios' : isAndroid ? 'android' : 'pc';
+      document.documentElement.dataset.platform = p;
+    })();
+  </script>
+  <script type="module" src="app.js?v=38"></script>
   <noscript><style>.page-loader{display:none!important}body.is-page-loading .stage-deck,body.is-page-loading .ambient-canvas{filter:none!important;transform:none!important}</style></noscript>
 </head>
 <body class="is-page-loading" data-rail-theme="light">
@@ -32,6 +45,7 @@
     <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10h-2V10.4L7.7 17.7 6.3 16.3 13.6 9H7z"/></symbol>
     <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
     <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M11 4h2v12.2l4.6-4.6 1.4 1.4-7 7-7-7 1.4-1.4 4.6 4.6z"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></symbol>
     <symbol id="i-led" viewBox="0 0 24 24"><path d="M4 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm6 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm6 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm4 2a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM4 14a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm6 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm6 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm4 2a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/></symbol>
     <symbol id="i-gesture" viewBox="0 0 24 24"><path d="M17.5 3a3.5 3.5 0 0 1 .78 6.91L9.4 13.47a1.5 1.5 0 0 0 .56 2.9l8.29-.83.2 1.99-8.29.83a3.5 3.5 0 0 1-1.3-6.77l8.88-3.56A1.5 1.5 0 1 0 16 6.5h-2a3.5 3.5 0 0 1 3.5-3.5Z"/></symbol>
@@ -177,7 +191,11 @@
       <a class="hud-link" href="https://kigtts.github.io/KPM/" target="_blank" rel="noopener">
         <span data-i18n="hudMarket">拓展市场</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
       </a>
-      <div class="qr-hover-wrap qr-hover-below">
+      <span class="hud-dot hud-webapp-dot" aria-hidden="true"></span>
+      <a class="hud-link hud-webapp-link" href="https://kigtts.github.io/KIGTTS-WebApp/" target="_blank" rel="noopener">
+        <span data-i18n="hudWebApp">网页版</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+      </a>
+      <div class="qr-hover-wrap qr-hover-below hud-download-wrap">
         <a class="btn btn-hud" href="#download" data-i18n="hudDownload">下载 KIGTTS</a>
         <div class="qr-hover-card" role="tooltip">
           <img src="assets/site-qr.svg" width="128" height="128" alt="KIGTTS 官网二维码" data-i18n-alt="siteQrAlt" loading="lazy" decoding="async">
@@ -185,15 +203,22 @@
           <span class="qr-hover-url">kigtts.lhtstudio.com</span>
         </div>
       </div>
+      <a class="btn btn-hud hud-webapp-cta" href="https://kigtts.github.io/KIGTTS-WebApp/" target="_blank" rel="noopener">
+        <span data-i18n="heroCtaWebApp">打开网页版</span>
+      </a>
     </div>
 
     <div class="mobile-actions">
       <button type="button" class="mobile-bgm-btn" id="bgm-toggle-mobile" aria-pressed="false" aria-label="播放背景音乐" title="播放背景音乐">
         <span class="bgm-eq" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
-      <a class="mobile-hud-cta" href="#download">
+      <a class="mobile-hud-cta mobile-hud-download" href="#download">
         <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
         <span data-i18n="mHudCta">下载</span>
+      </a>
+      <a class="mobile-hud-cta mobile-hud-webapp" href="https://kigtts.github.io/KIGTTS-WebApp/" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
+        <span data-i18n="mHudCtaWeb">网页版</span>
       </a>
       <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-top-drawer" aria-label="打开导航" data-i18n-aria="menuOpenAria">
         <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
@@ -225,6 +250,9 @@
         <a href="#download" data-index="04" style="--i:4" data-i18n="mNav04">04 · 下载 KIGTTS</a>
       </div>
       <div class="mobile-ext-row" style="--i:5">
+        <a class="mobile-ext-link mobile-ext-webapp" href="https://kigtts.github.io/KIGTTS-WebApp/" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span data-i18n="mWebApp">网页版 ↗</span>
+        </a>
         <a class="mobile-ext-link" href="https://kigtts.github.io/KPM/" target="_blank" rel="noopener">
           <svg class="icon" aria-hidden="true"><use href="#i-plugin"/></svg><span data-i18n="mMarket">拓展市场 ↗</span>
         </a>
@@ -280,7 +308,7 @@
           </p>
 
           <div class="cta-row">
-            <div class="qr-hover-wrap qr-hover-above">
+            <div class="qr-hover-wrap qr-hover-above cta-download-wrap">
               <a class="btn btn-primary" href="#download">
                 <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="heroCtaPrimary">下载 KIGTTS</span>
               </a>
@@ -290,10 +318,28 @@
                 <span class="qr-hover-url">kigtts.lhtstudio.com</span>
               </div>
             </div>
-            <a class="btn btn-white" href="#download">
+            <a class="btn btn-webapp cta-webapp-btn" href="https://kigtts.github.io/KIGTTS-WebApp/" target="_blank" rel="noopener">
+              <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span data-i18n="heroCtaWebApp">打开网页版</span><svg class="icon icon-ext" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+            </a>
+            <a class="btn btn-white cta-group-btn" href="#download">
               <svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span data-i18n="heroCtaSecondary">加入交流群</span>
             </a>
           </div>
+
+          <!-- 苹果端（iOS / iPadOS）首屏折叠安卓下载入口 -->
+          <details class="hero-android-fold" id="hero-android-fold">
+            <summary class="hero-android-summary">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              <span data-i18n="heroIosAndroidFold">查看安卓客户端下载</span>
+              <svg class="icon icon-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </summary>
+            <div class="hero-android-fold-body">
+              <p class="hero-android-hint" data-i18n="heroIosWebHint">苹果设备推荐直接使用网页版，可在 Safari 添加到主屏幕全屏使用。</p>
+              <a class="btn btn-white btn-sm" href="#download">
+                <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="heroIosGoAndroid">前往下载安卓客户端</span>
+              </a>
+            </div>
+          </details>
         </div>
 
         <div class="home-mascot-stage">
@@ -1065,6 +1111,23 @@
                 </div>
               </article>
             </div>
+
+            <!-- 纯网页版入口通栏卡（iOS 置顶突出，PC / 安卓清晰并列） -->
+            <article class="dl-webapp-card">
+              <div class="dl-webapp-copy">
+                <span class="dl-pill webapp-pill" data-i18n="dlWebPill">纯网页版 · 1.0.0 · 免安装</span>
+                <h3 data-i18n="dlWebTitle">KIGTTS 网页版</h3>
+                <p data-i18n="dlWebDesc">打开浏览器即用，支持大字幕、快捷文本、朗读聆听、LED 灯牌、手写画板、滤镜相机与扩列名片；支持 iOS / 安卓 / 电脑，可添加到主屏幕离线全屏使用。</p>
+              </div>
+              <div class="dl-webapp-actions">
+                <a class="btn btn-glass dl-webapp-primary" href="https://kigtts.github.io/KIGTTS-WebApp/" target="_blank" rel="noopener">
+                  <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span data-i18n="dlWebBtn">立即打开网页版</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+                </a>
+                <a class="btn btn-glass btn-sm" href="https://github.com/KIGTTS/KIGTTS-WebApp" target="_blank" rel="noopener">
+                  <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="dlWebRepoBtn">网页版源码</span>
+                </a>
+              </div>
+            </article>
           </div>
         </div>
 
@@ -1078,6 +1141,7 @@
 
           <div class="footer-right">
             <nav aria-label="相关链接">
+              <a href="https://kigtts.github.io/KIGTTS-WebApp/" target="_blank" rel="noopener" data-i18n="ftWebApp">网页版</a>
               <a href="https://github.com/KIGTTS" target="_blank" rel="noopener">GitHub</a>
               <a href="https://kigtts.github.io/KPM/" target="_blank" rel="noopener" data-i18n="ftMarket">拓展市场</a>
               <a href="legal/privacy.html" data-i18n="ftPrivacy">隐私政策</a>
